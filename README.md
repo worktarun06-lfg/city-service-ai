@@ -1,35 +1,37 @@
-# CityAssist AI
+# CITYServ
 
-**AI-powered recommendations for city / government services.**
+**Assistance in choosing the right government service.**
 
-Citizens describe their problem in natural language, and CityAssist AI recommends the right municipal service, the responsible department, required documents, step-by-step procedure, eligibility, fees, and timelines — plus a grievance system with live tracking.
+CITYServ is a service concierge: describe what you need in plain language and it identifies the correct government service, the office that handles it, and every step from application to completion — including appointment booking, secure fee payment, and live tracking of anything you report.
 
 ---
 
-## Features (Version 1)
+## What Customers Can Do
 
 | Area | What it does |
 | --- | --- |
-| **AI Service Finder** (`/recommend`) | Describe a problem in plain language → top-3 matched services with relevance %, department, documents, steps, and a "why was this recommended?" explanation. Includes a realistic AI analysis animation. |
-| **Services Directory** (`/services`) | 30+ realistic city services across 12 categories with search, category filters, and a location filter. |
-| **Service Details** (`/services/:id`) | Overview, department, required documents, application process, eligibility, fees, processing time, availability, and Start/Save/Ask-AI actions. |
-| **AI Chatbot** (floating, all pages) | Mock conversational assistant with typing animation, suggested questions, service cards, document answers, and clear-chat. |
-| **Grievances** (`/grievances`) | Validated complaint form (9 categories, optional photo), mock complaint ID (`GRV-2026-10482` format), and ID tracking with a Submitted → Assigned → In Progress → Resolved timeline. |
-| **Citizen Dashboard** (`/dashboard`, protected) | Stats, recent activity, personalized recommendations, active grievances, and saved services — all driven from localStorage. |
-| **Preferences** (`/profile`, protected) | City, preferred language, service interests, and notification settings that feed personalized recommendations. |
-| **Admin Console** (`/admin`) | Citizens, requests, grievance counts, AI stats, charts (monthly requests, grievances by category, service usage share, department load) and recent-activity tables. |
-| **About** (`/about`) | Project story, technology concepts (AI, NLP, recommendation algorithms, ML, chatbots), How-It-Works, and SDG 4 + SDG 11 alignment. |
+| **AI Service Finder** (`/recommend`) | Describe your need in plain language → top-3 matched services with relevance %, department, required documents, steps, and a "why was this recommended?" explanation. |
+| **Services Catalog** (`/services`) | 30+ services across 12 categories with search, category filters, and a location filter. |
+| **Service Details** (`/services/:id`) | Overview, documents, process, fees, availability — plus Book Appointment, Pay Fee, Save, and Ask AI actions, and customer reviews. |
+| **Appointments** (`/appointments`) | Reserve a slot at a service centre: pick service, date, centre, and time (booked slots are struck through), with confirmation and reference lookup. |
+| **Checkout** (`/checkout`) | Order summary with fee breakdown and UPI / card / net-banking payment (simulated), ending in a printable receipt. |
+| **Issue Reporting** (`/grievances`) | Validated report form with photo upload, complaint ID, and a Submitted → Assigned → In Progress → Resolved tracking timeline. |
+| **Reviews** (on service pages) | Star-rating reviews with moderation (removal) in the admin console. |
+| **My CITYServ** (`/dashboard`, sign-in required) | Upcoming appointments, payment history with totals, active reports, saved services, and personalized recommendations. |
+| **Preferences** (`/profile`) | City, language, service interests, and notification settings that feed recommendations. |
+| **Admin Console** (`/admin`) | Customers, requests, open/resolved reports, AI stats, four charts, bookings management (status changes), reviews moderation, and the payments ledger. |
+
+Sign-in is one tap with email OTP, or use "Continue as Guest."
 
 ---
 
 ## Tech Stack
 
-- **React 19 + TypeScript + Vite** — app shell and routing (`react-router`)
-- **Tailwind CSS v4** — modern design tokens in `src/index.css`
-- **shadcn/ui** — accessible component primitives
-- **Lucide icons** + **Framer Motion** (animations) + **Recharts** (admin charts)
-- **Convex Auth** (template) — email-OTP sign-in protects `/dashboard` and `/profile`
-- **localStorage** — user preferences, saved services, recent searches, activity, mock grievances
+- **React 19 + TypeScript + Vite** with `react-router`
+- **Tailwind CSS v4** design tokens in `src/index.css`
+- **shadcn/ui** primitives, **Lucide** icons, **Framer Motion**, **Recharts**
+- **Convex Auth** (template) protects `/dashboard` and `/profile`
+- **localStorage** stores preferences, saved services, bookings, payments, reviews, and reports — no backend setup needed
 
 ## Run the Project
 
@@ -38,102 +40,44 @@ bun install        # or npm install
 bun run dev        # or npm run dev
 ```
 
-The app runs at `http://localhost:5173`. No backend setup is needed — the service dataset, recommendation engine, and chatbot are fully local/mock, so everything works immediately.
-
-> The dashboard/profile routes require sign-in (email OTP, or "Continue as Guest" for instant access). This is wired through the template's Convex Auth and works out of the box.
-
----
+Open `http://localhost:5173`. Everything works immediately on mock data.
 
 ## Project Structure
 
 ```
 src/
 ├── components/
-│   ├── chat/Chatbot.tsx              # floating AI chatbot
-│   ├── grievances/GrievanceForm.tsx  # validated complaint form
-│   ├── grievances/StatusTimeline.tsx # status timeline + badge
+│   ├── chat/Chatbot.tsx               # floating concierge assistant
+│   ├── grievances/{GrievanceForm,StatusTimeline}.tsx
 │   ├── layout/{Navbar,Footer,SiteLayout}.tsx
 │   └── services/{ServiceCard,RecommendationCard}.tsx
-├── data/services.ts                  # 30+ service dataset (categories, departments, docs, steps)
+├── data/services.ts                   # 30+ service dataset
 ├── lib/
-│   ├── recommend.ts                  # mock AI recommendation engine
-│   └── storage.ts                    # localStorage store + hooks
+│   ├── recommend.ts                   # explainable mock matching engine
+│   └── storage.ts                     # typed localStorage store + hooks
 └── pages/
-    ├── Landing.tsx  Recommend.tsx  Services.tsx  ServiceDetails.tsx
-    ├── Grievances.tsx  Dashboard.tsx  Profile.tsx  Admin.tsx  About.tsx
+    ├── Landing  Recommend  Services  ServiceDetails
+    ├── Appointments  Checkout  Grievances
+    ├── Dashboard  Profile  Admin  About
 ```
 
-## How the Mock AI Works
+## How the Matching Engine Works
 
-`src/lib/recommend.ts` implements an explainable, three-stage matcher:
+`src/lib/recommend.ts` scores every service against the customer's words: phrase matches in keywords weigh most, then whole-word and prefix matches, then name/category/description overlap. The top results are normalized into a relevance percentage with a plain-language reason, so every recommendation is explainable. Swap-in point for a real model, below.
 
-1. **Tokenize & clean** — lowercase, strip punctuation, remove ~50 stop-words.
-2. **Score** — for every service: phrase matches in keywords (+12), whole-token matches (+6), prefix matches (+3), name/category/description overlaps (+4/+2/+1).
-3. **Explain** — top results are normalized to a 55–98% relevance band with a human-readable reason and the matched keyword chips.
+## Connecting a Real AI Backend
 
-Example: `"street light near my house is broken"` → **Street Light Complaint**; `"I need to pay house tax"` → **Property Tax Payment**; `"I need a birth certificate"` → **Birth Certificate Application**.
+The UI depends only on the `Recommendation` shape in `src/lib/recommend.ts`:
 
----
+1. **Add a Convex action** (`src/convex/ai.ts`, `"use node"`) that sends the query plus the service dataset to an LLM and returns `{ serviceIds, reasons }`. Read the API key from `process.env` (set it in the project's Keys tab) — it never reaches the browser.
+2. **Replace `getRecommendations()`** in `src/lib/recommend.ts` with a call to that action, mapping the response into the same shape.
+3. For the chatbot, replace `mockChatResponse()` in `src/components/chat/Chatbot.tsx` the same way.
 
-## Connecting a Real AI API Later
-
-The UI depends only on the shapes in `src/lib/recommend.ts` — swap the engine without touching any component:
-
-**1. Backend (recommended: Convex action)**
-
-```ts
-// src/convex/ai.ts
-"use node";
-import { action } from "./_generated/server";
-import { v } from "convex/values";
-
-export const recommend = action({
-  args: { query: v.string(), city: v.optional(v.string()), language: v.optional(v.string()) },
-  handler: async (ctx, args) => {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: "You match citizen requests to services from this dataset. Reply with JSON: {serviceIds: string[], reasons: Record<string,string>}." },
-          { role: "user", content: JSON.stringify({ query: args.query, city: args.city, dataset: "…inject src/data/services.ts…" }) },
-        ],
-      }),
-    });
-    return (await res.json()) as { serviceIds: string[]; reasons: Record<string, string> };
-  },
-});
-```
-
-**2. Frontend change (single function)**
-
-```ts
-// src/lib/recommend.ts
-export async function getRecommendationsRemote(query: string, opts: { city?: string }) {
-  const data = await useAction(api.ai.recommend).call(query, opts);
-  return data.serviceIds.map((id) => ({
-    service: getServiceById(id)!,
-    relevance: 90,
-    reason: data.reasons[id] ?? "AI match",
-    matchedTerms: [],
-  }));
-}
-```
-
-Then call it from `Recommend.tsx` / `Chatbot.tsx` where `getRecommendations()` is used today. Add your API key in the project's **Keys / API keys** tab (e.g. `OPENAI_API_KEY`) — it is read server-side via `process.env` inside the Convex action, never exposed to the browser.
-
-The chatbot follows the same pattern: replace `mockChatResponse()` in `src/components/chat/Chatbot.tsx` with an action call; the message cards and suggestion chips already render whatever service IDs the AI returns.
-
----
+No component changes are required — cards, suggestions, and explanations render whatever the engine returns.
 
 ## UX Guarantees
 
-- All navigation, search, filters, save/bookmark, grievance submission, and tracking work with real state (no dead buttons)
-- Validation on every form, loading states on submit/analyze, empty states on dashboard/lists, error states for bad input and tracking misses
-- Fully responsive (mobile nav drawer, stacked cards), keyboard-accessible buttons, aria labels on icon actions
-- No lorem ipsum — every string is realistic citizen-services copy
+- Every button does something real: navigation, search, filters, booking, payment, saving, reporting, tracking
+- Validation on all forms; loading, empty, and error states throughout
+- Fully responsive (mobile nav drawer, stacked layouts), keyboard-accessible controls, aria labels on icon actions
+- No placeholder copy — all text is realistic service content

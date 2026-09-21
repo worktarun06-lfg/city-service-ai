@@ -15,15 +15,15 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 const LANGUAGES = ["English", "हिन्दी", "मराठी", "தமிழ்", "తెలుగు", "বাংলা"];
-const LANG_KEY = "cityassist:chatLanguage";
+const LANG_KEY = "cityserv:chatLanguage";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home" },
   { to: "/recommend", label: "Find a Service" },
   { to: "/services", label: "Services" },
+  { to: "/appointments", label: "Book" },
   { to: "/grievances", label: "Grievances" },
-  { to: "/about", label: "How It Works" },
-  { to: "/about#about", label: "About" },
+  { to: "/about", label: "About" },
 ];
 
 function readLanguage(): string {
@@ -76,10 +76,10 @@ export function Navbar() {
           </span>
           <span className="flex flex-col leading-none">
             <span className="text-[15px] font-bold tracking-tight">
-              CityAssist <span className="text-primary">AI</span>
+              CITY<span className="text-primary">Serv</span>
             </span>
             <span className="text-[10px] font-medium tracking-wide text-muted-foreground">
-              Citizen Services Platform
+              Government Service Concierge
             </span>
           </span>
         </Link>

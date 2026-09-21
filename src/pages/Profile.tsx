@@ -61,7 +61,7 @@ export default function Profile() {
           Profile & Preferences
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Tell CityAssist AI where you live and what matters to you — these
+          Tell CITYServ where you live and what matters to you — these
           settings drive "Recommended for you" across the platform.
           {user?.email ? ` Signed in as ${user.email}.` : ""}
         </p>

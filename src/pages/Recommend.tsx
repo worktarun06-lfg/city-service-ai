@@ -40,7 +40,7 @@ import { cn } from "@/lib/utils";
 
 type Phase = "input" | "analyzing" | "results";
 
-const USER_TYPES = ["Citizen", "Business owner", "Student", "Senior citizen"];
+const USER_TYPES = ["Individual", "Business owner", "Student", "Senior citizen"];
 
 function ApplyModal({
   serviceId,
@@ -241,7 +241,7 @@ export default function Recommend() {
           Tell us what you need
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Describe your problem in your own words. CityAssist AI matches it to
+          Describe your situation in your own words. CITYServ matches it to
           the right service, department, documents, and next steps.
         </p>
       </div>
@@ -437,7 +437,7 @@ export default function Recommend() {
               </a>
               , or{" "}
               <a href="/grievances" className="font-medium text-primary underline underline-offset-2">
-                file a grievance
+                report an issue
               </a>
               .
             </p>

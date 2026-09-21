@@ -5,16 +5,20 @@ import { StatusBadge } from "@/components/grievances/StatusTimeline";
 import { getRecommendations } from "@/lib/recommend";
 import {
   KEYS,
-  readStorage,
   useLocalStorage,
   type ActivityItem,
+  type Booking,
   type Grievance,
+  type PaymentRecord,
 } from "@/lib/storage";
 import { getServiceById, SERVICES } from "@/data/services";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import {
   Activity,
   Bookmark,
+  CalendarClock,
+  CircleDollarSign,
   FileText,
   Inbox,
   LayoutDashboard,
@@ -58,6 +62,8 @@ export default function Dashboard() {
   const [activity] = useLocalStorage<ActivityItem[]>(KEYS.activity, []);
   const [grievances] = useLocalStorage<Grievance[]>(KEYS.grievances, []);
   const [savedIds] = useLocalStorage<string[]>(KEYS.saved, []);
+  const [bookings] = useLocalStorage<Booking[]>(KEYS.bookings, []);
+  const [payments] = useLocalStorage<PaymentRecord[]>(KEYS.payments, []);
   const [prefs] = useLocalStorage(KEYS.prefs, {
     city: "",
     language: "English",
@@ -105,7 +111,7 @@ export default function Dashboard() {
         <div>
           <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
             <LayoutDashboard className="size-4" />
-            Citizen Dashboard
+My CITYServ
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
             Welcome back{user?.name ? `, ${user.name}` : ""}!
@@ -125,16 +131,20 @@ export default function Dashboard() {
       {/* Stats */}
       <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          icon={Search}
-          label="Services Used"
-          value={activity.filter((a) => a.kind === "search").length}
-          hint="AI searches performed"
+          icon={CalendarClock}
+          label="Appointments"
+          value={bookings.filter((b) => b.status === "confirmed").length}
+          hint={`${bookings.length} booked all-time`}
         />
         <StatCard
-          icon={FileText}
-          label="Applications"
-          value={activity.filter((a) => a.kind === "view").length}
-          hint="Details viewed / started"
+          icon={CircleDollarSign}
+          label="Payments"
+          value={payments.length}
+          hint={
+            payments.length > 0
+              ? `₹${payments.reduce((s, p) => s + p.amount, 0).toLocaleString("en-IN")} total paid`
+              : "No fees paid yet"
+          }
         />
         <StatCard
           icon={Megaphone}
@@ -188,6 +198,12 @@ export default function Dashboard() {
                         <Search className="size-4" />
                       ) : item.kind === "grievance" ? (
                         <Megaphone className="size-4" />
+                      ) : item.kind === "booking" ? (
+                        <CalendarClock className="size-4" />
+                      ) : item.kind === "payment" ? (
+                        <CircleDollarSign className="size-4" />
+                      ) : item.kind === "review" || item.kind === "post" ? (
+                        <MessageSquareText className="size-4" />
                       ) : (
                         <FileText className="size-4" />
                       )}
@@ -201,6 +217,95 @@ export default function Dashboard() {
                         day: "numeric",
                         month: "short",
                       })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* Upcoming appointments */}
+          <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
+                <CalendarClock className="size-5 text-primary" />
+                Upcoming Appointments
+              </h2>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/appointments")}>
+                Book new
+              </Button>
+            </div>
+            {bookings.length === 0 ? (
+              <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-border px-4 py-10 text-center">
+                <CalendarClock className="size-7 text-muted-foreground/50" />
+                <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+                  No appointments booked. Reserve a slot at a service centre to
+                  skip the queue.
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-4"
+                  onClick={() => navigate("/appointments")}
+                >
+                  Book a visit
+                </Button>
+              </div>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-3">
+                {bookings.slice(0, 3).map((b) => (
+                  <li
+                    key={b.id}
+                    className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 px-4 py-3"
+                  >
+                    <span className="font-mono text-xs font-bold text-primary">{b.id}</span>
+                    <span className="text-sm font-medium">{b.serviceName}</span>
+                    <Badge
+                      variant="secondary"
+                      className={cn(
+                        b.status === "cancelled" && "bg-destructive/10 text-destructive",
+                        b.status === "completed" && "bg-emerald-100 text-emerald-700",
+                      )}
+                    >
+                      {b.status}
+                    </Badge>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {new Date(`${b.date}T00:00:00`).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                      })}{" "}
+                      · {b.time}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* Payments history */}
+          <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
+            <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
+              <CircleDollarSign className="size-5 text-primary" />
+              Payment History
+            </h2>
+            {payments.length === 0 ? (
+              <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-border px-4 py-8 text-center">
+                <p className="max-w-sm text-sm text-muted-foreground">
+                  No payments yet. Service fees paid through checkout will show
+                  here with receipts.
+                </p>
+              </div>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-2.5">
+                {payments.slice(0, 4).map((p) => (
+                  <li
+                    key={p.id}
+                    className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 px-4 py-3"
+                  >
+                    <span className="font-mono text-xs font-bold text-primary">{p.id}</span>
+                    <span className="text-sm font-medium">{p.serviceName}</span>
+                    <span className="ml-auto text-sm font-bold">
+                      ₹{p.amount.toLocaleString("en-IN")}
                     </span>
                   </li>
                 ))}

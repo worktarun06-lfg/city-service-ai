@@ -18,7 +18,7 @@ interface ChatMessage {
 const GREETING: ChatMessage = {
   id: "greeting",
   role: "ai",
-  text: "Hi! I'm CityAssist AI. Tell me what you need help with, and I'll help you find the right city service.",
+  text: "Hi, I'm CITYServ Assist. Tell me what you need help with, and I'll find the right government service for you.",
   suggestions: [
     "My garbage hasn't been collected for three days",
     "How can I pay my property tax?",
@@ -86,7 +86,7 @@ export function Chatbot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
-      const raw = window.localStorage.getItem("cityassist:chat");
+      const raw = window.localStorage.getItem("cityserv:chat");
       return raw ? (JSON.parse(raw) as ChatMessage[]) : [GREETING];
     } catch {
       return [GREETING];
@@ -101,7 +101,7 @@ export function Chatbot() {
   // Persist chat
   useEffect(() => {
     try {
-      writeStorage("cityassist:chat", messages.slice(-30));
+      writeStorage("cityserv:chat", messages.slice(-30));
     } catch {
       // ignore
     }
@@ -117,10 +117,10 @@ export function Chatbot() {
   useEffect(() => {
     if (open) return;
     try {
-      if (window.sessionStorage.getItem("cityassist:nudged") === "1") return;
+      if (window.sessionStorage.getItem("cityserv:nudged") === "1") return;
       const timer = setTimeout(() => {
         setUnread((u) => u + 1);
-        window.sessionStorage.setItem("cityassist:nudged", "1");
+        window.sessionStorage.setItem("cityserv:nudged", "1");
       }, 12000);
       return () => clearTimeout(timer);
     } catch {
@@ -129,7 +129,7 @@ export function Chatbot() {
   }, [open]);
 
   const pushAiReply = (userQuery: string) => {
-    const language = readStorage<string>("cityassist:chatLanguage", "English");
+    const language = readStorage<string>("cityserv:chatLanguage", "English");
     setTyping(true);
     const delay = 700 + Math.random() * 600;
 
@@ -171,14 +171,14 @@ export function Chatbot() {
 
   const clearChat = () => {
     setMessages([GREETING]);
-    writeStorage("cityassist:chat", [GREETING]);
+    writeStorage("cityserv:chat", [GREETING]);
   };
 
   return (
     <>
       {/* Floating launcher */}
       <button
-        aria-label="Open CityAssist AI chat"
+        aria-label="Open CITYServ Assist chat"
         onClick={() => {
           setOpen((o) => !o);
           setUnread(0);
@@ -200,7 +200,7 @@ export function Chatbot() {
               <Landmark className="size-5" />
             </span>
             <div className="flex-1 leading-tight">
-              <p className="text-sm font-semibold">CityAssist AI</p>
+              <p className="text-sm font-semibold">CITYServ Assist</p>
               <p className="flex items-center gap-1 text-[11px] text-white/85">
                 <span className="size-1.5 rounded-full bg-emerald-300" />
                 Online — municipal service assistant

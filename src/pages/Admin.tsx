@@ -1,8 +1,27 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { StatusBadge } from "@/components/grievances/StatusTimeline";
 import { SERVICES } from "@/data/services";
-import { KEYS, readStorage, type Grievance, type RecentSearch } from "@/lib/storage";
+import {
+  KEYS,
+  readStorage,
+  updateBookingStatus,
+  useLocalStorage,
+  removeReview,
+  type Booking,
+  type BookingStatus,
+  type Grievance,
+  type PaymentRecord,
+  type RecentSearch,
+  type Review,
+} from "@/lib/storage";
 import {
   Bar,
   BarChart,
@@ -16,11 +35,16 @@ import {
   YAxis,
 } from "recharts";
 import {
+  BadgeCheck,
   Building2,
+  CalendarClock,
   CheckCircle2,
   Inbox,
+  MessageSquareText,
   ShieldCheck,
   Sparkles,
+  Star,
+  Trash2,
   Users,
 } from "lucide-react";
 import { useMemo } from "react";
@@ -54,6 +78,9 @@ const PIE_COLORS = [
 export default function Admin() {
   const grievances = readStorage<Grievance[]>(KEYS.grievances, []);
   const searches = readStorage<RecentSearch[]>(KEYS.searches, []);
+  const [bookings, setBookings] = useLocalStorage<Booking[]>(KEYS.bookings, []);
+  const [payments] = useLocalStorage<PaymentRecord[]>(KEYS.payments, []);
+  const [reviews, setReviews] = useLocalStorage<Review[]>(KEYS.reviews, []);
 
   const stats = useMemo(() => {
     const resolved = grievances.filter((g) => g.status === "resolved").length;
@@ -152,10 +179,10 @@ export default function Admin() {
       {/* Stats */}
       <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { icon: Users, label: "Total Citizens", value: stats.citizens.toLocaleString() },
-          { icon: Inbox, label: "Service Requests", value: stats.requests.toLocaleString() },
-          { icon: Building2, label: "Active Grievances", value: stats.active.toLocaleString() },
-          { icon: CheckCircle2, label: "Resolved Grievances", value: stats.resolved.toLocaleString() },
+          { icon: Users, label: "Total customers", value: stats.citizens.toLocaleString() },
+          { icon: Inbox, label: "Service requests", value: stats.requests.toLocaleString() },
+          { icon: Building2, label: "Open reports", value: stats.active.toLocaleString() },
+          { icon: CheckCircle2, label: "Resolved reports", value: stats.resolved.toLocaleString() },
         ].map((s) => (
           <div
             key={s.label}
@@ -218,9 +245,9 @@ export default function Admin() {
           </div>
         </section>
 
-        {/* Grievances by category */}
+        {/* Reports by category */}
         <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-          <h2 className="text-base font-bold">Grievances by category</h2>
+          <h2 className="text-base font-bold">Reports by category</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Current quarter, all wards
           </p>
@@ -320,6 +347,175 @@ export default function Admin() {
         </section>
       </div>
 
+      {/* Management tables */}
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        {/* Bookings management */}
+        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
+            <h2 className="flex items-center gap-2 text-base font-bold">
+              <CalendarClock className="size-4.5 text-primary" />
+              Bookings ({bookings.length})
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="px-5 py-2.5 font-medium">Ref</th>
+                  <th className="px-5 py-2.5 font-medium">Service / slot</th>
+                  <th className="px-5 py-2.5 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bookings.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">
+                      No bookings yet.
+                    </td>
+                  </tr>
+                )}
+                {bookings.slice(0, 6).map((b) => (
+                  <tr key={b.id} className="border-b border-border/40 last:border-0">
+                    <td className="px-5 py-3 font-mono text-xs font-semibold">{b.id}</td>
+                    <td className="px-5 py-3">
+                      <p className="font-medium">{b.serviceName}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {b.date} · {b.time} · {b.location}
+                      </p>
+                    </td>
+                    <td className="px-5 py-3">
+                      <Select
+                        value={b.status}
+                        onValueChange={(v) => {
+                          updateBookingStatus(b.id, v as BookingStatus);
+                          setBookings((prev) =>
+                            prev.map((x) => (x.id === b.id ? { ...x, status: v as BookingStatus } : x)),
+                          );
+                          toast.success(`Booking ${b.id} marked ${v}`);
+                        }}
+                      >
+                        <SelectTrigger size="sm" className="w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="confirmed">confirmed</SelectItem>
+                          <SelectItem value="completed">completed</SelectItem>
+                          <SelectItem value="cancelled">cancelled</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Reviews moderation */}
+        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
+            <h2 className="flex items-center gap-2 text-base font-bold">
+              <Star className="size-4.5 text-primary" />
+              Reviews moderation ({reviews.length})
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="px-5 py-2.5 font-medium">Rating</th>
+                  <th className="px-5 py-2.5 font-medium">Review</th>
+                  <th className="px-5 py-2.5 font-medium">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {reviews.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">
+                      No reviews posted yet.
+                    </td>
+                  </tr>
+                )}
+                {reviews.slice(0, 6).map((r) => (
+                  <tr key={r.id} className="border-b border-border/40 last:border-0">
+                    <td className="px-5 py-3">
+                      <span className="flex items-center gap-1">
+                        <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                        {r.rating}
+                      </span>
+                    </td>
+                    <td className="max-w-[240px] px-5 py-3">
+                      <p className="truncate">{r.text}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {r.author} · {SERVICES.find((s) => s.id === r.serviceId)?.name ?? "Service"}
+                      </p>
+                    </td>
+                    <td className="px-5 py-3">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Remove review"
+                        onClick={() => {
+                          removeReview(r.id);
+                          setReviews((prev) => prev.filter((x) => x.id !== r.id));
+                          toast.success("Review removed");
+                        }}
+                      >
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Payments ledger */}
+        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
+            <h2 className="flex items-center gap-2 text-base font-bold">
+              <BadgeCheck className="size-4.5 text-primary" />
+              Payments received ({payments.length})
+            </h2>
+            <span className="text-sm font-bold">
+              ₹{payments.reduce((s, p) => s + p.amount, 0).toLocaleString("en-IN")} collected
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="px-5 py-2.5 font-medium">Receipt</th>
+                  <th className="px-5 py-2.5 font-medium">Service</th>
+                  <th className="px-5 py-2.5 font-medium">Method</th>
+                  <th className="px-5 py-2.5 font-medium">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-5 py-8 text-center text-muted-foreground">
+                      No payments recorded on this device yet.
+                    </td>
+                  </tr>
+                )}
+                {payments.slice(0, 8).map((p) => (
+                  <tr key={p.id} className="border-b border-border/40 last:border-0">
+                    <td className="px-5 py-3 font-mono text-xs font-semibold">{p.id}</td>
+                    <td className="px-5 py-3">{p.serviceName}</td>
+                    <td className="px-5 py-3 uppercase text-muted-foreground">{p.method}</td>
+                    <td className="px-5 py-3 font-bold">₹{p.amount.toLocaleString("en-IN")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
       {/* Tables */}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         {/* Recent requests */}
@@ -368,10 +564,10 @@ export default function Admin() {
           </div>
         </section>
 
-        {/* Recent grievances */}
+        {/* Recent reports */}
         <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
           <div className="border-b border-border/60 px-5 py-4">
-            <h2 className="text-base font-bold">Recent grievances</h2>
+            <h2 className="text-base font-bold">Recent reports</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -395,7 +591,7 @@ export default function Admin() {
                 {grievances.length === 0 && (
                   <tr>
                     <td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">
-                      No grievances filed from this browser yet.
+                      No reports filed from this browser yet.
                     </td>
                   </tr>
                 )}

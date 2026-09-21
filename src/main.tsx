@@ -21,6 +21,8 @@ const Grievances = lazy(() => import("./pages/Grievances.tsx"));
 const Profile = lazy(() => import("./pages/Profile.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
 const About = lazy(() => import("./pages/About.tsx"));
+const Appointments = lazy(() => import("./pages/Appointments.tsx"));
+const Checkout = lazy(() => import("./pages/Checkout.tsx"));
 const SiteLayout = lazy(() => import("@/components/layout/SiteLayout.tsx"));
 
 // Simple loading fallback for route transitions
@@ -132,6 +134,8 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="/recommend" element={<Recommend />} />
                 <Route path="/services" element={<Services />} />
                 <Route path="/services/:id" element={<ServiceDetails />} />
+                <Route path="/appointments" element={<Appointments />} />
+                <Route path="/checkout" element={<Checkout />} />
                 <Route path="/grievances" element={<Grievances />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/admin" element={<Admin />} />

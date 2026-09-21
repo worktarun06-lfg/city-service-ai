@@ -66,11 +66,11 @@ export default function Grievances() {
           Grievance Cell
         </Badge>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Report a City Problem
+          Report an Issue
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Report roads, street lights, garbage, water supply, drainage, noise,
-          or any other civic issue — and track it until it's resolved.
+          Roads, street lights, garbage, water supply, drainage, noise, or
+          anything else — report it and follow the fix with live tracking.
         </p>
       </div>
 
@@ -113,7 +113,7 @@ export default function Grievances() {
           <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
             <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
               <Megaphone className="size-5 text-primary" />
-              Submit a new grievance
+              Submit a new report
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Fields marked * are required. Your complaint goes straight to the
@@ -181,7 +181,7 @@ export default function Grievances() {
           <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
             <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
               <Inbox className="size-5 text-primary" />
-              My grievances ({grievances.length})
+              My reports ({grievances.length})
             </h2>
             {grievances.length === 0 ? (
               <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-border px-4 py-8 text-center">

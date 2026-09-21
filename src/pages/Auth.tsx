@@ -130,7 +130,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       onClick={() => navigate("/")}
                     />
                   </div>
-                <CardTitle className="text-xl">Welcome to CityAssist AI</CardTitle>
+                <CardTitle className="text-xl">Welcome to CITYServ</CardTitle>
                 <CardDescription>
                   Sign in to save services, track grievances, and get
                   personalized recommendations

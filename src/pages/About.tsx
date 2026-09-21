@@ -20,7 +20,7 @@ const TECH = [
   {
     icon: BrainCircuit,
     title: "Artificial Intelligence",
-    text: "An intent-matching engine maps free-text citizen requests to the most relevant services and departments.",
+    text: "An intent-matching engine maps free-text customer requests to the most relevant services and departments.",
   },
   {
     icon: MessageSquareText,
@@ -40,7 +40,7 @@ const TECH = [
   {
     icon: Bot,
     title: "Chatbot Technologies",
-    text: "A conversational assistant with typing feedback, suggested replies, and service cards guides citizens end-to-end.",
+    text: "A conversational assistant with typing feedback, suggested replies, and service cards guides customers end-to-end.",
   },
   {
     icon: Route,
@@ -60,7 +60,7 @@ const SDGS = [
     icon: Trees,
     number: "SDG 11",
     title: "Sustainable Cities and Communities",
-    text: "By lowering the barrier to civic services and speeding grievance redressal, CityAssist AI supports inclusive, efficient, and responsive cities.",
+    text: "By lowering the barrier to government services and speeding up grievance redressal, CITYServ supports inclusive, efficient, and responsive cities.",
   },
 ];
 
@@ -104,8 +104,8 @@ export default function About() {
             AI-Based Recommendation Systems for City Services
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-pretty leading-relaxed text-muted-foreground">
-            CityAssist AI simplifies access to government and municipal services
-            by helping citizens identify the appropriate service, department,
+            CITYServ simplifies access to government services
+            by helping customers identify the appropriate service, department,
             required documents, and procedure — using natural language instead
             of bureaucratic forms.
           </p>
@@ -131,7 +131,7 @@ export default function About() {
           How it works
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
-          Four stages take a citizen from a plain-language problem to a concrete
+          Four stages take a customer from a plain-language question to a concrete
           next step.
         </p>
         <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -226,9 +226,9 @@ export default function About() {
             Built as an Engineering Design Project
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Version 1 focuses on one core loop: a citizen describes a problem
-            and receives the right service, department, documents, and next
-            steps — useful for both citizens and municipal staff. The mock AI is
+            Version 1 focuses on one core loop: a customer describes what they
+            need and receives the right service, department, documents, and
+            next steps — useful for both customers and service staff. The mock AI is
             fully local; a real LLM can be connected later without changing the
             UI.
           </p>

@@ -31,7 +31,7 @@ const FEATURES = [
     icon: Sparkles,
     title: "AI-Powered Recommendations",
     description:
-      "Describe your problem in plain language — the engine matches it to the right service and department in seconds.",
+      "Describe your need in plain language — CITYServ matches it to the right service and office in seconds.",
   },
   {
     icon: UserRound,
@@ -47,9 +47,9 @@ const FEATURES = [
   },
   {
     icon: LifeBuoy,
-    title: "Grievance Support",
+    title: "Issue Reporting",
     description:
-      "Report civic issues like broken lights or missed pickups and track resolution with a live status timeline.",
+      "Something not working? File it, pay related fees, and follow the fix with a live status timeline.",
   },
 ];
 
@@ -96,18 +96,18 @@ export default function Landing() {
           <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
             <Badge variant="outline" className="gap-1.5 border-primary/25 bg-primary/5 px-3 py-1 text-primary">
               <Landmark className="size-3.5" />
-              Your city, one conversation away
+              Government services, made simple
             </Badge>
             <h1 className="mt-5 text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              Find the Right City Service,{" "}
+              Choose the Right Government Service,{" "}
               <span className="bg-gradient-to-r from-primary to-chart-2 bg-clip-text text-transparent">
                 Faster.
               </span>
             </h1>
             <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Describe what you need in your own words. CityAssist AI recommends
-              the right government service, department, documents, and next
-              steps.
+              Describe what you need in your own words. CITYServ identifies the
+              right service, the office that handles it, the documents to
+              bring, and every step from application to completion.
             </p>
           </div>
 
@@ -142,7 +142,7 @@ export default function Landing() {
                   className="h-12 gap-2 bg-gradient-to-r from-primary to-chart-2 px-6 shadow-sm"
                 >
                   <Sparkles className="size-4" />
-                  Ask CityAssist AI
+                  Ask CITYServ
                 </Button>
               </div>
             </form>
@@ -195,12 +195,11 @@ export default function Landing() {
       <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Built for citizens, trusted by city hall
-          </h2>
-          <p className="mt-3 text-muted-foreground">
-            One assistant for certificates, taxes, utilities, complaints, and
-            everything in between.
-          </p>
+            Serious about service, built for you
+          </h2>            <p className="mt-3 text-muted-foreground">
+              Certificates, taxes, utilities, appointments — one concierge for
+              everything government, with none of the runaround.
+            </p>
         </div>
         <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f) => (
@@ -301,7 +300,7 @@ export default function Landing() {
               Stop guessing which office to visit.
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-white/85">
-              Tell CityAssist AI what you need and get the service, department,
+              Tell CITYServ what you need and get the service, department,
               documents, and next steps in under a minute.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
