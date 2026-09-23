@@ -12,12 +12,12 @@ import {
 } from "@/components/ui/select";
 import { SERVICES, getServiceById } from "@/data/services";
 import { KEYS, createBooking, readStorage, useLocalStorage, type Booking } from "@/lib/storage";
+import { MetaLabel } from "@/components/fx/Reveal";
 import { cn } from "@/lib/utils";
 import {
   AlarmClock,
   BadgeCheck,
   CalendarClock,
-  CalendarDays,
   MapPin,
   ScanSearch,
 } from "lucide-react";
@@ -131,17 +131,14 @@ export default function Appointments() {
     .slice(0, 3);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-5 pb-20 pt-24 sm:px-8">
       {/* Header */}
       <div className="mx-auto max-w-2xl text-center">
-        <Badge variant="outline" className="gap-1.5 border-primary/25 bg-primary/5 text-primary">
-          <CalendarDays className="size-3.5" />
-          Appointments
-        </Badge>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <MetaLabel>Scheduling · Service centres</MetaLabel>
+        <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
           Book an office visit
         </h1>
-        <p className="mt-3 text-muted-foreground">
+        <p className="mt-3 font-light text-white/50">
           Reserve a time slot at a citizen service centre so you never wait in a
           queue. Bring the documents listed on the service page.
         </p>
@@ -149,36 +146,34 @@ export default function Appointments() {
 
       {/* Confirmation */}
       {confirmed && (
-        <div className="mt-8 overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50 shadow-sm">
+        <div className="mt-8 overflow-hidden border border-[#6366f1]/40 bg-[#6366f1]/[0.06]">
           <div className="flex flex-col items-center gap-3 p-6 text-center sm:p-8">
-            <span className="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <span className="grid size-14 place-items-center rounded-full bg-[#6366f1]/15 text-[#a5b4fc]">
               <BadgeCheck className="size-7" />
             </span>
             <div>
-              <h2 className="text-xl font-bold text-emerald-900">
-                Appointment confirmed
-              </h2>
-              <p className="mt-1.5 text-sm text-emerald-800/80">
+              <h2 className="text-xl font-bold text-white">Appointment confirmed</h2>
+              <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/50">
                 {confirmed.serviceName} · {confirmed.department}
               </p>
             </div>
-            <div className="grid w-full max-w-md gap-2 rounded-xl border border-emerald-300 bg-white p-4 text-sm">
+            <div className="grid w-full max-w-md gap-2 border border-white/12 bg-[#0b0b12]/80 p-4 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Reference</span>
-                <span className="font-mono font-bold">{confirmed.id}</span>
+                <span className="text-white/45">Reference</span>
+                <span className="font-mono font-bold text-white">{confirmed.id}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">When</span>
-                <span className="font-semibold">
+                <span className="text-white/45">When</span>
+                <span className="font-semibold text-white">
                   {prettyDate(confirmed.date)}, {confirmed.time}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">Where</span>
-                <span className="text-right font-semibold">{confirmed.location}</span>
+                <span className="text-white/45">Where</span>
+                <span className="text-right font-semibold text-white">{confirmed.location}</span>
               </div>
             </div>
-            <p className="text-xs text-emerald-800/70">
+            <p className="text-xs text-white/40">
               A confirmation has been sent to {confirmed.contact}. Reschedule or
               cancel any time from your dashboard.
             </p>
@@ -191,10 +186,10 @@ export default function Appointments() {
         <section className="lg:col-span-3">
           <form
             onSubmit={handleBook}
-            className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm"
+            className="border border-white/[0.08] bg-[#0b0b12]/70 p-6"
           >
             <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
-              <CalendarClock className="size-5 text-primary" />
+              <CalendarClock className="size-5 text-[#a5b4fc]" />
               New appointment
             </h2>
 
@@ -202,7 +197,7 @@ export default function Appointments() {
             <div className="mt-5">
               <Label>Service</Label>
               <Select value={serviceId} onValueChange={setServiceId}>
-                <SelectTrigger className="mt-1.5 w-full">
+                <SelectTrigger className="mt-1.5 w-full border-white/10 bg-white/[0.03] text-white">
                   <SelectValue placeholder="Which service are you visiting for?" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
@@ -214,9 +209,8 @@ export default function Appointments() {
                 </SelectContent>
               </Select>
               {service && (
-                <p className="mt-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                  Handled by {service.department} · typical visit takes 20–30
-                  minutes
+                <p className="mt-2 bg-white/[0.03] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
+                  Handled by {service.department} · typical visit takes 20–30 minutes
                 </p>
               )}
             </div>
@@ -234,7 +228,7 @@ export default function Appointments() {
                   setDate(e.target.value);
                   setTime("");
                 }}
-                className="mt-1.5"
+                className="mt-1.5 border-white/10 bg-white/[0.03] text-white placeholder:text-white/25"
               />
             </div>
 
@@ -242,7 +236,7 @@ export default function Appointments() {
             <div className="mt-4">
               <Label>Service centre</Label>
               <Select value={location} onValueChange={(v) => { setLocation(v); setTime(""); }}>
-                <SelectTrigger className="mt-1.5 w-full">
+                <SelectTrigger className="mt-1.5 w-full border-white/10 bg-white/[0.03] text-white">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -269,12 +263,12 @@ export default function Appointments() {
                       disabled={taken}
                       onClick={() => setTime(t)}
                       className={cn(
-                        "rounded-lg border py-2 text-sm font-medium transition-all",
+                        "border py-2 text-sm font-medium transition-all",
                         taken
-                          ? "cursor-not-allowed border-border/50 bg-muted/40 text-muted-foreground/40 line-through"
+                          ? "cursor-not-allowed border-white/[0.06] bg-white/[0.02] text-white/25 line-through"
                           : active
-                            ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                            : "border-border bg-card hover:border-primary/40 hover:text-primary",
+                            ? "border-[#6366f1] bg-[#6366f1] text-white shadow-[0_0_16px_rgba(99,102,241,0.4)]"
+                            : "border-white/12 bg-white/[0.03] text-white/70 hover:border-[#6366f1]/50 hover:text-white",
                       )}
                     >
                       {t}
@@ -282,7 +276,7 @@ export default function Appointments() {
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">
+              <p className="mt-1.5 text-xs text-white/35">
                 Struck-through slots are already booked at this centre.
               </p>
             </div>
@@ -297,7 +291,7 @@ export default function Appointments() {
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 placeholder="For the confirmation message"
-                className="mt-1.5"
+                className="mt-1.5 border-white/10 bg-white/[0.03] text-white placeholder:text-white/25"
               />
             </div>
             <div className="mt-4">
@@ -308,7 +302,7 @@ export default function Appointments() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. First-time application, documents ready"
-                className="mt-1.5"
+                className="mt-1.5 border-white/10 bg-white/[0.03] text-white placeholder:text-white/25"
               />
             </div>
 
@@ -316,7 +310,7 @@ export default function Appointments() {
               type="submit"
               size="lg"
               disabled={submitting}
-              className="mt-6 w-full gap-2 bg-gradient-to-r from-primary to-chart-2 shadow-sm"
+              className="mt-6 h-12 w-full gap-2 rounded-[4px] bg-[#6366f1] font-mono text-xs uppercase tracking-[0.16em] shadow-[0_0_28px_rgba(99,102,241,0.35)] hover:bg-[#6366f1]/90"
             >
               {submitting ? "Reserving…" : "Confirm booking"}
             </Button>
@@ -326,9 +320,9 @@ export default function Appointments() {
         {/* Sidebar */}
         <aside className="flex flex-col gap-6 lg:col-span-2">
           {/* Track */}
-          <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
+          <div className="border border-white/[0.08] bg-[#0b0b12]/70 p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
-              <ScanSearch className="size-5 text-primary" />
+              <ScanSearch className="size-5 text-[#a5b4fc]" />
               Find a booking
             </h2>
             <form onSubmit={handleTrack} className="mt-4 flex gap-2">
@@ -336,7 +330,7 @@ export default function Appointments() {
                 value={trackRef}
                 onChange={(e) => setTrackRef(e.target.value)}
                 placeholder="e.g. CITY-482913"
-                className="font-mono"
+                className="h-11 border-white/10 bg-white/[0.03] font-mono text-white placeholder:text-white/25"
                 aria-label="Booking reference"
               />
               <Button type="submit" className="shrink-0">
@@ -344,30 +338,30 @@ export default function Appointments() {
               </Button>
             </form>
             {tracked === "not-found" && (
-              <p className="mt-3 rounded-lg border border-dashed border-destructive/40 bg-destructive/[0.04] p-3 text-center text-sm text-destructive">
+              <p className="mt-3 border border-dashed border-red-400/30 bg-red-400/[0.04] p-3 text-center text-sm text-red-300">
                 No appointment found with that reference.
               </p>
             )}
             {tracked && tracked !== "not-found" && (
-              <div className="mt-4 rounded-xl border border-border/60 bg-muted/30 p-4 text-sm">
+              <div className="mt-4 border border-white/[0.08] bg-white/[0.02] p-4 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold">{tracked.id}</span>
+                  <span className="font-mono font-bold text-white">{tracked.id}</span>
                   <Badge
                     variant="secondary"
                     className={cn(
-                      tracked.status === "cancelled" && "bg-destructive/10 text-destructive",
-                      tracked.status === "completed" && "bg-emerald-100 text-emerald-700",
+                      tracked.status === "cancelled" && "bg-red-400/10 text-red-300",
+                      tracked.status === "completed" && "bg-[#6366f1]/15 text-[#a5b4fc]",
                     )}
                   >
                     {tracked.status}
                   </Badge>
                 </div>
-                <p className="mt-2 font-medium">{tracked.serviceName}</p>
-                <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
+                <p className="mt-2 font-medium text-white/90">{tracked.serviceName}</p>
+                <p className="mt-1 flex items-center gap-1.5 text-white/45">
                   <AlarmClock className="size-3.5" />
                   {prettyDate(tracked.date)}, {tracked.time}
                 </p>
-                <p className="mt-1 flex items-center gap-1.5 text-muted-foreground">
+                <p className="mt-1 flex items-center gap-1.5 text-white/45">
                   <MapPin className="size-3.5" />
                   {tracked.location}
                 </p>
@@ -376,10 +370,10 @@ export default function Appointments() {
           </div>
 
           {/* Upcoming */}
-          <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
+          <div className="border border-white/[0.08] bg-[#0b0b12]/70 p-6">
             <h2 className="text-lg font-bold tracking-tight">Upcoming visits</h2>
             {upcoming.length === 0 ? (
-              <p className="mt-3 text-sm text-muted-foreground">
+              <p className="mt-3 text-sm font-light text-white/45">
                 No upcoming appointments yet. Your confirmed bookings will
                 appear here.
               </p>
@@ -392,17 +386,17 @@ export default function Appointments() {
                         setTrackRef(b.id);
                         setTracked(b);
                       }}
-                      className="w-full rounded-xl border border-border/60 p-3 text-left transition-colors hover:border-primary/40 hover:bg-primary/[0.03]"
+                      className="w-full border border-white/[0.07] p-3 text-left transition-colors hover:border-[#6366f1]/50 hover:bg-[#6366f1]/[0.04]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-semibold">
+                        <span className="truncate text-sm font-semibold text-white/90">
                           {b.serviceName}
                         </span>
-                        <span className="shrink-0 font-mono text-[11px] font-bold text-primary">
+                        <span className="shrink-0 font-mono text-[11px] font-bold text-[#a5b4fc]">
                           {b.id}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-xs text-white/40">
                         {prettyDate(b.date)} · {b.time} · {b.location}
                       </p>
                     </button>

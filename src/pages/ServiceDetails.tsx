@@ -58,15 +58,15 @@ export default function ServiceDetails() {
 
   if (!service) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-24 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <SearchXIcon />
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-5 pb-24 pt-32 text-center sm:px-8">
+        <span className="grid size-14 place-items-center rounded-full bg-[#6366f1]/10 font-mono text-lg font-bold text-[#a5b4fc]">
+          404
         </span>
         <h1 className="mt-4 text-2xl font-bold">Service not found</h1>
-        <p className="mt-2 text-muted-foreground">
+        <p className="mt-2 text-white/45">
           The service you're looking for doesn't exist or was removed.
         </p>
-        <Button className="mt-6" onClick={() => navigate("/services")}>
+        <Button className="mt-6 bg-[#6366f1] hover:bg-[#6366f1]/90" onClick={() => navigate("/services")}>
           Browse all services
         </Button>
       </div>
@@ -83,45 +83,52 @@ export default function ServiceDetails() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-5 pb-20 pt-24 sm:px-8">
       {/* Breadcrumb / back */}
       <Link
         to="/services"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-white/45 transition-colors hover:text-white"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-3.5" />
         All services
       </Link>
 
       {/* Header card */}
-      <div className="mt-4 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
-        <div className="relative border-b border-border/60 bg-gradient-to-r from-primary/[0.07] via-chart-2/[0.07] to-transparent p-6 sm:p-8">
-          <div className="flex flex-wrap items-start gap-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-chart-2 text-white shadow-md">
+      <div className="mt-4 overflow-hidden border border-white/[0.08] bg-[#0b0b12]/70">
+        <div className="relative border-b border-white/[0.06] p-6 sm:p-8">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 60% 90% at 0% 0%, rgba(99,102,241,0.12), transparent 70%)",
+            }}
+          />
+          <div className="relative flex flex-wrap items-start gap-4">
+            <span className="grid size-14 shrink-0 place-items-center rounded-[6px] bg-[#6366f1] text-white shadow-[0_0_32px_rgba(99,102,241,0.4)]">
               <service.icon className="size-7" />
             </span>
             <div className="min-w-0 flex-1">
-              <Badge variant="secondary" className="gap-1">
+              <span className="border border-white/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/50">
                 {service.category}
-              </Badge>
-              <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              </span>
+              <h1 className="mt-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
                 {service.name}
               </h1>
-              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Building2 className="size-4 shrink-0" />
+              <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
                 {service.department}
               </p>
             </div>
           </div>
 
-          <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-foreground/85">
+          <p className="relative mt-4 max-w-3xl text-[15px] font-light leading-relaxed text-white/70">
             {service.description}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-2.5">
+          <div className="relative mt-5 flex flex-wrap gap-2.5">
             <Button
               size="lg"
-              className="gap-2 bg-gradient-to-r from-primary to-chart-2"
+              className="gap-2 rounded-[4px] bg-[#6366f1] font-mono text-[11px] uppercase tracking-[0.14em] shadow-[0_0_24px_rgba(99,102,241,0.35)] hover:bg-[#6366f1]/90"
               onClick={() => navigate(`/recommend?apply=${service.id}`)}
             >
               <Sparkles className="size-4" />
@@ -130,7 +137,7 @@ export default function ServiceDetails() {
             <Button
               size="lg"
               variant="outline"
-              className="gap-2"
+              className="gap-2 rounded-[4px] border-white/15 bg-transparent font-mono text-[11px] uppercase tracking-[0.14em] text-white hover:bg-white/5 hover:text-white"
               onClick={() => navigate(`/appointments?service=${service.id}`)}
             >
               <CalendarClock className="size-4" />
@@ -139,20 +146,25 @@ export default function ServiceDetails() {
             <Button
               size="lg"
               variant="outline"
-              className="gap-2"
+              className="gap-2 rounded-[4px] border-white/15 bg-transparent font-mono text-[11px] uppercase tracking-[0.14em] text-white hover:bg-white/5 hover:text-white"
               onClick={() => navigate(`/checkout?service=${service.id}`)}
             >
               <CircleDollarSign className="size-4" />
               Pay Fee
             </Button>
-            <Button size="lg" variant="outline" className="gap-2" onClick={handleSave}>
-              <BookMarked className={cn("size-4", saved && "fill-primary text-primary")} />
+            <Button
+              size="lg"
+              variant="outline"
+              className="gap-2 rounded-[4px] border-white/15 bg-transparent font-mono text-[11px] uppercase tracking-[0.14em] text-white hover:bg-white/5 hover:text-white"
+              onClick={handleSave}
+            >
+              <BookMarked className={cn("size-4", saved && "fill-[#a5b4fc] text-[#a5b4fc]")} />
               {saved ? "Saved" : "Save"}
             </Button>
             <Button
               size="lg"
               variant="outline"
-              className="gap-2"
+              className="gap-2 rounded-[4px] border-white/15 bg-transparent font-mono text-[11px] uppercase tracking-[0.14em] text-white hover:bg-white/5 hover:text-white"
               onClick={() => navigate("/recommend")}
             >
               <Bot className="size-4" />
@@ -162,7 +174,7 @@ export default function ServiceDetails() {
         </div>
 
         {/* Quick facts strip */}
-        <div className="grid grid-cols-2 divide-border/60 border-border/60 sm:grid-cols-4 sm:divide-x">
+        <div className="grid grid-cols-2 divide-white/[0.06] sm:grid-cols-4 sm:divide-x">
           <Fact icon={Clock} label="Processing time" value={service.processingTime} />
           <Fact icon={CircleDollarSign} label="Fees" value={service.fees} />
           <Fact
@@ -181,7 +193,7 @@ export default function ServiceDetails() {
       {/* Main content */}
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
         {/* Documents */}
-        <Card className="border-border/70 shadow-sm lg:col-span-2">
+        <Card className="border-white/[0.08] bg-[#0b0b12]/70 lg:col-span-2">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <FileText className="size-4.5 text-primary" />
@@ -192,7 +204,7 @@ export default function ServiceDetails() {
             <ul className="flex flex-col gap-2.5">
               {service.documents.map((doc) => (
                 <li key={doc} className="flex items-start gap-2.5 text-sm leading-relaxed">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" />
                   {doc}
                 </li>
               ))}
@@ -201,7 +213,7 @@ export default function ServiceDetails() {
         </Card>
 
         {/* Process */}
-        <Card className="border-border/70 shadow-sm lg:col-span-3">
+        <Card className="border-white/[0.08] bg-[#0b0b12]/70 lg:col-span-3">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <ListOrdered className="size-4.5 text-primary" />
@@ -224,7 +236,7 @@ export default function ServiceDetails() {
       </div>
 
       {/* Important info */}
-      <Card className="mt-6 border-border/70 shadow-sm">
+      <Card className="mt-6 border-white/[0.08] bg-[#0b0b12]/70">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Important Information</CardTitle>
         </CardHeader>
@@ -247,7 +259,7 @@ export default function ServiceDetails() {
       </Card>
 
       {/* Where to go */}
-      <div className="mt-6 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5">
+      <div className="mt-6 border border-[#6366f1]/25 bg-[#6366f1]/[0.05] p-5">
         <p className="flex items-start gap-2.5 text-sm leading-relaxed">
           <MapPin className="mt-0.5 size-4.5 shrink-0 text-primary" />
           <span>
@@ -260,7 +272,7 @@ export default function ServiceDetails() {
       </div>
 
       {/* Reviews */}
-      <Card className="mt-6 border-border/70 shadow-sm">
+      <Card className="mt-6 border-white/[0.08] bg-[#0b0b12]/70">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Star className="size-4.5 text-primary" />
@@ -269,7 +281,7 @@ export default function ServiceDetails() {
         </CardHeader>
         <CardContent>
           {/* Write a review */}
-          <div className="rounded-xl border border-border/60 bg-muted/30 p-4">
+          <div className="border border-white/[0.07] bg-white/[0.02] p-4">
             <p className="text-sm font-medium">Share your experience</p>
             <div className="mt-2.5 flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -283,7 +295,7 @@ export default function ServiceDetails() {
                   <Star
                     className={cn(
                       "size-5",
-                      n <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30",
+                      n <= rating ? "fill-amber-300 text-amber-300" : "text-white/25",
                     )}
                   />
                 </button>
@@ -297,7 +309,7 @@ export default function ServiceDetails() {
               className="mt-2.5"
             />
             <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-white/40">
                 {reviewText.trim().length < 10
                   ? "At least 10 characters."
                   : "Thanks — ready to post."}
@@ -335,7 +347,7 @@ export default function ServiceDetails() {
                 ? serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length
                 : 0;
             return serviceReviews.length === 0 ? (
-              <p className="mt-4 text-center text-sm text-muted-foreground">
+              <p className="mt-4 text-center text-sm font-light text-white/40">
                 No reviews for this service yet — be the first to share your
                 experience.
               </p>
@@ -351,13 +363,13 @@ export default function ServiceDetails() {
                           className={cn(
                             "size-4",
                             n <= Math.round(avg)
-                              ? "fill-amber-400 text-amber-400"
-                              : "text-muted-foreground/30",
+                              ? "fill-amber-300 text-amber-300"
+                              : "text-white/25",
                           )}
                         />
                       ))}
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-white/40">
                       {serviceReviews.length} review{serviceReviews.length > 1 ? "s" : ""}
                     </p>
                   </div>
@@ -366,7 +378,7 @@ export default function ServiceDetails() {
                   {serviceReviews.map((r) => (
                     <li
                       key={r.id}
-                      className="rounded-xl border border-border/60 p-4"
+                      className="border border-white/[0.07] p-4"
                     >
                       <div className="flex items-center justify-between gap-3">
                         <span className="flex items-center gap-2">
@@ -377,15 +389,15 @@ export default function ServiceDetails() {
                                 className={cn(
                                   "size-3.5",
                                   n <= r.rating
-                                    ? "fill-amber-400 text-amber-400"
-                                    : "text-muted-foreground/30",
+                                    ? "fill-amber-300 text-amber-300"
+                                    : "text-white/25",
                                 )}
                               />
                             ))}
                           </span>
                           <span className="text-sm font-semibold">{r.author}</span>
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-xs text-white/40">
                           {timeAgo(r.createdAt)}
                         </span>
                       </div>
@@ -402,7 +414,7 @@ export default function ServiceDetails() {
       </Card>
 
       <Separator className="my-8" />
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center font-mono text-[10px] uppercase tracking-[0.16em] text-white/30">
         Details are illustrative sample data for this demo platform.
       </p>
     </div>
@@ -420,11 +432,11 @@ function Fact({
 }) {
   return (
     <div className="p-4 text-center sm:text-left">
-      <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground sm:justify-start">
-        <Icon className="size-3.5 text-primary" />
+      <p className="flex items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40 sm:justify-start">
+        <Icon className="size-3.5 text-[#a5b4fc]" />
         {label}
       </p>
-      <p className="mt-1 text-sm font-semibold leading-snug">{value}</p>
+      <p className="mt-1 text-sm font-semibold leading-snug text-white/90">{value}</p>
     </div>
   );
 }
@@ -439,20 +451,16 @@ function InfoRow({
   value: string;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/30 p-3.5">
-      <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
+    <div className="flex items-start gap-3 border border-white/[0.07] bg-white/[0.02] p-3.5">
+      <Icon className="mt-0.5 size-4 shrink-0 text-[#a5b4fc]" />
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/40">
           {label}
         </p>
-        <p className="mt-0.5 text-sm leading-relaxed">{value}</p>
+        <p className="mt-1 text-sm leading-relaxed text-white/80">{value}</p>
       </div>
     </div>
   );
-}
-
-function SearchXIcon() {
-  return <span className="text-2xl font-bold">404</span>;
 }
 
 

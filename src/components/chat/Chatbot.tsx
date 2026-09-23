@@ -1,9 +1,10 @@
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { getServiceById } from "@/data/services";
 import { getRecommendations } from "@/lib/recommend";
-import { addSearch, readStorage, writeStorage } from "@/lib/storage";import { Bot, Eraser, Landmark, MapPin, SendHorizonal, Sparkles, X } from "lucide-react";
+import { addSearch, readStorage, writeStorage } from "@/lib/storage";
+import { cn } from "@/lib/utils";
+import { ArrowRight, ArrowUpRight, Eraser, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -32,6 +33,13 @@ const GENERIC_SUGGESTIONS = [
   "I moved to a new house, need to update address",
   "There's a pothole on my street",
   "How do I enroll my child in school?",
+];
+
+const OVERLAY_SUGGESTIONS = [
+  "Find a service",
+  "Report a problem",
+  "Track my complaint",
+  "Show services near me",
 ];
 
 function mockChatResponse(
@@ -113,6 +121,16 @@ export function Chatbot() {
     }
   }, [messages, typing, open]);
 
+  // Lock body scroll while overlay is open
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   // Proactive nudge once per session
   useEffect(() => {
     if (open) return;
@@ -174,202 +192,255 @@ export function Chatbot() {
     writeStorage("cityserv:chat", [GREETING]);
   };
 
+  const staticIntent = (s: string) => {
+    const q = s.toLowerCase();
+    if (q.includes("report") || q.includes("complaint") || q.includes("track")) {
+      setOpen(false);
+      navigate(q.includes("track") ? "/grievances" : "/grievances");
+      return true;
+    }
+    if (q.includes("near me") || q.includes("find a service")) {
+      setOpen(false);
+      navigate("/services");
+      return true;
+    }
+    return false;
+  };
+
   return (
     <>
-      {/* Floating launcher */}
-      <button
-        aria-label="Open CITYServ Assist chat"
+      {/* Floating launcher — minimal "AI" with pulsing indicator */}
+      <motion.button
+        aria-label="Open CITYServ Assist"
         onClick={() => {
           setOpen((o) => !o);
           setUnread(0);
         }}
-        className="fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-primary to-chart-2 text-white shadow-lg shadow-primary/25 transition-transform hover:scale-105 active:scale-95"
+        whileTap={{ scale: 0.92 }}
+        className="fixed bottom-6 right-6 z-[90] grid size-14 place-items-center rounded-full border border-white/10 bg-[#0b0b12]/90 text-white shadow-[0_0_40px_rgba(99,102,241,0.35)] backdrop-blur-xl transition-colors hover:border-[#6366f1]/50"
       >
-        {open ? <X className="size-6" /> : <Bot className="size-6" />}
-        {!open && unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 size-4 rounded-full bg-destructive ring-2 ring-background" />
-        )}
-      </button>
-
-      {/* Chat window */}
-      {open && (
-        <div className="fixed bottom-24 right-5 z-50 flex h-[560px] max-h-[calc(100vh-7rem)] w-[min(400px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-2xl">
-          {/* Header */}
-          <div className="flex items-center gap-3 border-b border-border/70 bg-gradient-to-r from-primary to-chart-2 px-4 py-3.5 text-white">
-            <span className="flex size-9 items-center justify-center rounded-full bg-white/15">
-              <Landmark className="size-5" />
+        {open ? (
+          <X className="size-5" />
+        ) : (
+          <span className="flex flex-col items-center gap-0.5">
+            <span className="font-mono text-[13px] font-bold tracking-widest">AI</span>
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
             </span>
-            <div className="flex-1 leading-tight">
-              <p className="text-sm font-semibold">CITYServ Assist</p>
-              <p className="flex items-center gap-1 text-[11px] text-white/85">
-                <span className="size-1.5 rounded-full bg-emerald-300" />
-                Online — municipal service assistant
-              </p>
-            </div>
-            <button
-              aria-label="Clear chat"
-              onClick={clearChat}
-              className="rounded-md p-1.5 transition-colors hover:bg-white/15"
-            >
-              <Eraser className="size-4" />
-            </button>
-            <button
-              aria-label="Close chat"
-              onClick={() => setOpen(false)}
-              className="rounded-md p-1.5 transition-colors hover:bg-white/15"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
+          </span>
+        )}
+        {!open && unread > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 size-3.5 rounded-full bg-[#6366f1] ring-2 ring-[#050508]" />
+        )}
+      </motion.button>
 
-          {/* Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto bg-muted/40 px-3 py-3">
-            <div className="flex flex-col gap-3">
-              {messages.map((m) => (
-                <div key={m.id} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                      m.role === "user"
-                        ? "rounded-br-md bg-primary text-primary-foreground"
-                        : "rounded-bl-md border border-border/60 bg-card text-card-foreground"
-                    }`}
+      {/* Immersive overlay */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[80] flex flex-col bg-[#050508]/97 backdrop-blur-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="CITYServ AI assistant"
+          >
+            {/* ambient lighting */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 overflow-hidden"
+            >
+              <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-[#6366f1]/15 blur-[120px]" />
+              <div className="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-[#8b5cf6]/10 blur-[120px]" />
+            </div>
+
+            {/* Header */}
+            <div className="relative mx-auto flex w-full max-w-3xl items-center justify-between border-b border-white/[0.06] px-5 py-4 sm:px-8">
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-[6px] bg-[#6366f1] font-mono text-[11px] font-bold text-white shadow-[0_0_24px_rgba(99,102,241,0.45)]">
+                  C
+                </span>
+                <div className="leading-tight">
+                  <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.24em] text-white">
+                    CityAssist AI
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/45">
+                    <span className="relative flex size-1.5">
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                      <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+                    </span>
+                    Your city, understood.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  aria-label="Clear chat"
+                  onClick={clearChat}
+                  className="grid size-9 place-items-center rounded-[4px] text-white/45 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                  <Eraser className="size-4" />
+                </button>
+                <button
+                  aria-label="Close assistant"
+                  onClick={() => setOpen(false)}
+                  className="grid size-9 place-items-center rounded-[4px] text-white/45 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                  <X className="size-4.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Messages — large conversational typography */}
+            <div ref={scrollRef} className="relative flex-1 overflow-y-auto">
+              <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 py-8 sm:px-8">
+                {messages.map((m) => (
+                  <motion.div
+                    key={m.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    className={cn(
+                      "max-w-[92%] sm:max-w-[85%]",
+                      m.role === "user" ? "self-end text-right" : "self-start",
+                    )}
                   >
-                    <p className="whitespace-pre-line">{m.text}</p>
+                    <p
+                      className={cn(
+                        "font-mono text-[9px] uppercase tracking-[0.24em]",
+                        m.role === "user" ? "text-white/35" : "text-[#a5b4fc]/70",
+                      )}
+                    >
+                      {m.role === "user" ? "You" : "CityAssist AI"}
+                    </p>
+                    <p
+                      className={cn(
+                        "mt-2 whitespace-pre-line text-lg font-light leading-relaxed tracking-tight sm:text-xl",
+                        m.role === "user" ? "text-white/75" : "text-white",
+                      )}
+                    >
+                      {m.text}
+                    </p>
 
                     {m.serviceCards && m.serviceCards.length > 0 && (
-                      <div className="mt-2.5 flex flex-col gap-2">
-                        {m.serviceCards.map((id) => {
+                      <div className="mt-4 flex flex-col gap-2.5">
+                        {m.serviceCards.map((id, i) => {
                           const svc = getServiceById(id);
                           if (!svc) return null;
                           return (
-                            <div
+                            <button
                               key={id}
-                              className="rounded-xl border border-border/70 bg-background p-3"
+                              onClick={() => {
+                                setOpen(false);
+                                navigate(`/services/${svc.id}`);
+                              }}
+                              className="group flex w-full items-center gap-4 border border-white/10 bg-white/[0.03] px-4 py-3.5 text-left transition-colors hover:border-[#6366f1]/50 hover:bg-[#6366f1]/[0.06]"
                             >
-                              <div className="flex items-start gap-2.5">
-                                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                                  <svc.icon className="size-4" />
+                              <span className="font-mono text-[10px] text-white/30">
+                                0{i + 1}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-medium text-white">
+                                  {svc.name}
                                 </span>
-                                <div className="min-w-0">
-                                  <p className="truncate text-[13px] font-semibold">
-                                    {svc.name}
-                                  </p>
-                                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
-                                    <MapPin className="size-3" />
-                                    {svc.department}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="mt-2.5 flex gap-2">
-                                <Button
-                                  size="sm"
-                                  className="h-7 flex-1 text-xs"
-                                  onClick={() => {
-                                    setOpen(false);
-                                    navigate(`/services/${svc.id}`);
-                                  }}
-                                >
-                                  View Details
-                                </Button>
-                                {svc.category === "Waste Management" ||
-                                svc.category === "Roads & Infrastructure" ? (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-7 flex-1 text-xs"
-                                    onClick={() => {
-                                      setOpen(false);
-                                      navigate("/grievances");
-                                    }}
-                                  >
-                                    Submit Complaint
-                                  </Button>
-                                ) : (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-7 flex-1 text-xs"
-                                    onClick={() => {
-                                      setOpen(false);
-                                      navigate(`/recommend?q=${encodeURIComponent(svc.name)}`);
-                                    }}
-                                  >
-                                    Start Application
-                                  </Button>
-                                )}
-                              </div>
-                            </div>
+                                <span className="mt-0.5 block truncate font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+                                  {svc.department}
+                                </span>
+                              </span>
+                              <ArrowUpRight className="size-4 shrink-0 text-white/35 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#a5b4fc]" />
+                            </button>
                           );
                         })}
                       </div>
                     )}
 
                     {m.suggestions && m.suggestions.length > 0 && (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      <div className="mt-4 flex flex-wrap gap-2">
                         {m.suggestions.map((s) => (
                           <button
                             key={s}
-                            onClick={() => handleSend(s)}
-                            className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                              m.role === "user"
-                                ? "border-white/30 text-white hover:bg-white/15"
-                                : "border-primary/30 bg-primary/5 text-primary hover:bg-primary/10"
-                            }`}
+                            onClick={() => {
+                              if (!staticIntent(s)) handleSend(s);
+                            }}
+                            className="border border-white/12 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/60 transition-colors hover:border-[#6366f1]/60 hover:text-white"
                           >
                             {s}
                           </button>
                         ))}
                       </div>
                     )}
-                  </div>
-                </div>
-              ))}
+                  </motion.div>
+                ))}
 
-              {typing && (
-                <div className="flex justify-start">
-                  <div className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-border/60 bg-card px-3.5 py-3">
-                    <span className="size-1.5 animate-bounce rounded-full bg-primary/70 [animation-delay:0ms]" />
-                    <span className="size-1.5 animate-bounce rounded-full bg-primary/70 [animation-delay:150ms]" />
-                    <span className="size-1.5 animate-bounce rounded-full bg-primary/70 [animation-delay:300ms]" />
+                {typing && (
+                  <div className="self-start">
+                    <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-[#a5b4fc]/70">
+                      CityAssist AI
+                    </p>
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <span className="size-1.5 animate-bounce rounded-full bg-[#a5b4fc] [animation-delay:0ms]" />
+                      <span className="size-1.5 animate-bounce rounded-full bg-[#a5b4fc] [animation-delay:150ms]" />
+                      <span className="size-1.5 animate-bounce rounded-full bg-[#a5b4fc] [animation-delay:300ms]" />
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* Input */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-            className="border-t border-border/70 bg-card p-3"
-          >
-            <div className="flex items-center gap-2">
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Describe your problem…"
-                className="h-10 flex-1 rounded-xl border border-border bg-background px-3.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/50"
-              />
-              <Button
-                type="submit"
-                size="icon"
-                aria-label="Send message"
-                className="size-10 shrink-0 rounded-xl bg-gradient-to-br from-primary to-chart-2"
-                disabled={!input.trim()}
+            {/* Input */}
+            <div className="relative border-t border-white/[0.06]">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend();
+                }}
+                className="mx-auto w-full max-w-3xl px-5 py-4 sm:px-8"
               >
-                <SendHorizonal className="size-4" />
-              </Button>
+                <div className="flex items-center gap-3 border border-white/12 bg-white/[0.03] px-4 py-2 transition-all focus-within:border-[#6366f1]/60 focus-within:shadow-[0_0_32px_rgba(99,102,241,0.15)]">
+                  <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Describe what you need…"
+                    aria-label="Message CityAssist AI"
+                    className="h-11 flex-1 bg-transparent text-base text-white outline-none placeholder:text-white/30"
+                  />
+                  <Button
+                    type="submit"
+                    size="icon"
+                    aria-label="Send message"
+                    disabled={!input.trim()}
+                    className="size-9 shrink-0 rounded-[4px] bg-[#6366f1] text-white shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:bg-[#6366f1]/90"
+                  >
+                    <ArrowRight className="size-4" />
+                  </Button>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-2">
+                    {OVERLAY_SUGGESTIONS.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => {
+                          if (!staticIntent(s)) handleSend(s);
+                        }}
+                        className="border border-white/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white/45 transition-colors hover:border-[#6366f1]/50 hover:text-white"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/25">
+                    Mock AI · built-in dataset
+                  </p>
+                </div>
+              </form>
             </div>
-            <p className="mt-2 flex items-center gap-1 text-[10px] text-muted-foreground">
-              <Sparkles className="size-3" />
-              Mock AI demo — responses are generated from the built-in service
-              dataset.
-            </p>
-          </form>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

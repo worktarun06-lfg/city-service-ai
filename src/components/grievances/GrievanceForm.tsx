@@ -77,8 +77,8 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {/* Description */}
       <div>
-        <Label htmlFor="grv-description" className="text-sm font-medium">
-          Problem description <span className="text-destructive">*</span>
+        <Label htmlFor="grv-description" className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
+          Problem description <span className="text-red-400">*</span>
         </Label>
         <Textarea
           id="grv-description"
@@ -86,15 +86,15 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Describe the problem in your own words. E.g. 'Garbage has not been collected from Green Park for three days and it is starting to smell.'"
           rows={4}
-          className={cn("mt-1.5", errors.description && "border-destructive")}
+          className={cn("mt-1.5 border-white/10 bg-white/[0.03] text-white placeholder:text-white/25", errors.description && "border-red-400/60")}
           aria-invalid={Boolean(errors.description)}
         />
         {errors.description ? (
-          <p className="mt-1 flex items-center gap-1 text-xs text-destructive">
+          <p className="mt-1 flex items-center gap-1 text-xs text-red-400">
             <AlertCircle className="size-3" /> {errors.description}
           </p>
         ) : (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-white/35">
             {description.trim().length}/15 characters minimum — be specific so the
             right team is dispatched.
           </p>
@@ -103,8 +103,8 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
 
       {/* Category */}
       <div>
-        <Label className="text-sm font-medium">
-          Category <span className="text-destructive">*</span>
+        <Label className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
+          Category <span className="text-red-400">*</span>
         </Label>
         <div className="mt-2 flex flex-wrap gap-2">
           {GRIEVANCE_CATEGORIES.map((c) => (
@@ -113,10 +113,10 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
               type="button"
               onClick={() => setCategory(c)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all",
+                "border px-3.5 py-1.5 text-sm font-medium transition-all",
                 category === c
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                  : "border-border bg-card text-foreground/80 hover:border-primary/40 hover:text-primary",
+                  ? "border-[#6366f1] bg-[#6366f1] text-white"
+                  : "border-white/12 bg-white/[0.03] text-white/65 hover:border-[#6366f1]/50 hover:text-white",
               )}
             >
               {c}
@@ -124,7 +124,7 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
           ))}
         </div>
         {errors.category && (
-          <p className="mt-1.5 flex items-center gap-1 text-xs text-destructive">
+          <p className="mt-1.5 flex items-center gap-1 text-xs text-red-400">
             <AlertCircle className="size-3" /> {errors.category}
           </p>
         )}
@@ -133,37 +133,37 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
       {/* Location + Contact */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="grv-location" className="text-sm font-medium">
-            Location <span className="text-destructive">*</span>
+          <Label htmlFor="grv-location" className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
+            Location <span className="text-red-400">*</span>
           </Label>
           <Input
             id="grv-location"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="e.g. Ward 12, near Green Park gate"
-            className={cn("mt-1.5", errors.location && "border-destructive")}
+            className={cn("mt-1.5 border-white/10 bg-white/[0.03] text-white placeholder:text-white/25", errors.location && "border-red-400/60")}
             aria-invalid={Boolean(errors.location)}
           />
           {errors.location && (
-            <p className="mt-1 flex items-center gap-1 text-xs text-destructive">
+            <p className="mt-1 flex items-center gap-1 text-xs text-red-400">
               <AlertCircle className="size-3" /> {errors.location}
             </p>
           )}
         </div>
         <div>
-          <Label htmlFor="grv-contact" className="text-sm font-medium">
-            Contact information <span className="text-destructive">*</span>
+          <Label htmlFor="grv-contact" className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
+            Contact information <span className="text-red-400">*</span>
           </Label>
           <Input
             id="grv-contact"
             value={contact}
             onChange={(e) => setContact(e.target.value)}
             placeholder="Email or phone for status updates"
-            className={cn("mt-1.5", errors.contact && "border-destructive")}
+            className={cn("mt-1.5 border-white/10 bg-white/[0.03] text-white placeholder:text-white/25", errors.contact && "border-red-400/60")}
             aria-invalid={Boolean(errors.contact)}
           />
           {errors.contact && (
-            <p className="mt-1 flex items-center gap-1 text-xs text-destructive">
+            <p className="mt-1 flex items-center gap-1 text-xs text-red-400">
               <AlertCircle className="size-3" /> {errors.contact}
             </p>
           )}
@@ -172,7 +172,9 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
 
       {/* Image upload */}
       <div>
-        <Label className="text-sm font-medium">Photo (optional)</Label>
+        <Label className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
+          Photo (optional)
+        </Label>
         <input
           ref={fileRef}
           type="file"
@@ -191,17 +193,17 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
           type="button"
           onClick={() => fileRef.current?.click()}
           className={cn(
-            "mt-1.5 flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/30 px-4 py-6 text-center transition-colors hover:border-primary/40 hover:bg-primary/[0.03]",
-            photo && "border-solid border-emerald-300 bg-emerald-50",
+            "mt-1.5 flex w-full flex-col items-center justify-center gap-2 border border-dashed border-white/12 bg-white/[0.02] px-4 py-6 text-center transition-colors hover:border-[#6366f1]/50 hover:bg-[#6366f1]/[0.04]",
+            photo && "border-solid border-emerald-400/40 bg-emerald-400/[0.06]",
           )}
         >
-          <ImagePlus className="size-5 text-muted-foreground" />
+          <ImagePlus className="size-5 text-white/40" />
           {photo ? (
-            <span className="text-sm font-medium text-emerald-700">
+            <span className="text-sm font-medium text-emerald-300">
               {photo.name} attached
             </span>
           ) : (
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm text-white/40">
               Click to attach a photo — speeds up field verification
             </span>
           )}
@@ -212,7 +214,7 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
         type="submit"
         size="lg"
         disabled={submitting}
-        className="gap-2 bg-gradient-to-r from-primary to-chart-2 shadow-sm"
+        className="group h-12 gap-2.5 rounded-[4px] bg-[#6366f1] font-mono text-xs uppercase tracking-[0.16em] shadow-[0_0_28px_rgba(99,102,241,0.35)] hover:bg-[#6366f1]/90"
       >
         {submitting ? (
           <>
@@ -222,7 +224,8 @@ export function GrievanceForm({ onSuccess }: { onSuccess: (g: Grievance) => void
         ) : (
           <>
             <Send className="size-4" />
-            Submit Grievance
+            Report Issue
+            <span className="transition-transform group-hover:translate-x-1">→</span>
           </>
         )}
       </Button>

@@ -110,13 +110,22 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="relative min-h-screen overflow-hidden bg-[#050508] text-white">
+      {/* Ambient lighting */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 55% 45% at 50% 30%, rgba(99,102,241,0.12), transparent 70%)",
+        }}
+      />
+      <div className="grain-overlay" aria-hidden />
 
-      
       {/* Auth Content */}
-      <div className="flex-1 flex items-center justify-center">
+      <div className="relative flex-1 flex items-center justify-center min-h-screen">
         <div className="flex items-center justify-center h-full flex-col">
-        <Card className="min-w-[350px] pb-0 border shadow-md">
+        <Card className="min-w-[350px] pb-0 border border-white/10 bg-[#0b0b12]/90 shadow-[0_0_60px_rgba(99,102,241,0.15)]">
           {step === "signIn" ? (
             <>
               <CardHeader className="text-center">
@@ -130,8 +139,10 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       onClick={() => navigate("/")}
                     />
                   </div>
-                <CardTitle className="text-xl">Welcome to CITYServ</CardTitle>
-                <CardDescription>
+                <CardTitle className="font-display text-xl tracking-tight text-white">
+                  Welcome to CityAssist AI
+                </CardTitle>
+                <CardDescription className="text-white/50">
                   Sign in to save services, track grievances, and get
                   personalized recommendations
                 </CardDescription>
@@ -174,7 +185,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                         <span className="w-full border-t" />
                       </div>
                       <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-background px-2 text-muted-foreground">
+                        <span className="bg-[#0b0b12] px-2 text-white/40">
                           Or
                         </span>
                       </div>
@@ -278,7 +289,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
             </>
           )}
 
-          <div className="py-4 px-6 text-xs text-center text-muted-foreground bg-muted border-t rounded-b-lg">
+          <div className="py-4 px-6 text-xs text-center text-white/40 bg-white/[0.02] border-t border-white/[0.06] rounded-b-lg">
             Secured by{" "}
             <a
               href="https://freebuff.com"

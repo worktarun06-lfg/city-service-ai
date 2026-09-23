@@ -1,12 +1,10 @@
-import { Landmark, Mail, MapPin, Phone } from "lucide-react";
-
 import { Link } from "react-router";
 
 const FOOTER_SECTIONS = [
   {
     title: "Services",
     links: [
-      { label: "Find a Service", to: "/recommend" },
+      { label: "AI Service Finder", to: "/recommend" },
       { label: "Services Directory", to: "/services" },
       { label: "Book an Appointment", to: "/appointments" },
       { label: "Payments & Checkout", to: "/services" },
@@ -33,34 +31,43 @@ const FOOTER_SECTIONS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/70 bg-background">
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="md:col-span-1">
-            <Link to="/" className="flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-chart-2 text-white">
-                <Landmark className="size-5" />
-              </span>            <span className="text-[15px] font-bold tracking-tight">
-              CITY<span className="text-primary">Serv</span>
-            </span>
-          </Link>
-          <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">
-              Assistance in choosing the right government service — matched to
-              your needs, with appointments, payments, and follow-up built in.
+    <footer className="relative overflow-hidden border-t border-white/[0.06] bg-[#050508]">
+      <div className="mx-auto w-full max-w-[1440px] px-5 pb-10 pt-16 sm:px-8">
+        <div className="grid gap-12 md:grid-cols-[1.2fr_repeat(3,1fr)]">
+          <div>
+            <Link to="/" className="flex items-center gap-2.5" aria-label="CITYServ home">
+              <span className="grid size-8 place-items-center rounded-[6px] bg-[#6366f1] font-mono text-[11px] font-bold text-white">
+                C
+              </span>
+              <span className="text-[15px] font-semibold tracking-[0.08em] text-white">
+                CITY<span className="text-[#a5b4fc]">SERV</span>
+              </span>
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-6 text-white/45">
+              An intelligent interface for navigating your city — services,
+              documents, appointments, and grievances in one place.
             </p>
+            <div className="mt-6 flex flex-col gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
+              <span>System status · ● Online</span>
+              <span>AI Engine · Ready</span>
+              <span>Helpline · 1800-CITY-311</span>
+            </div>
           </div>
 
           {FOOTER_SECTIONS.map((section) => (
             <div key={section.title}>
-              <h3 className="text-sm font-semibold">{section.title}</h3>
-              <ul className="mt-3 space-y-2">
+              <h3 className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/40">
+                {section.title}
+              </h3>
+              <ul className="mt-4 space-y-2.5">
                 {section.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       to={link.to}
-                      className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                      className="group relative text-sm text-white/60 transition-colors hover:text-white"
                     >
                       {link.label}
+                      <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[#6366f1] transition-all duration-300 group-hover:w-full" />
                     </Link>
                   </li>
                 ))}
@@ -69,22 +76,20 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} CITYServ — a demonstration service
-            platform. Mock data only; not an official government website.
+        {/* Giant wordmark */}
+        <div aria-hidden className="pointer-events-none mt-16 select-none">
+          <p className="bg-gradient-to-b from-white/[0.07] to-transparent bg-clip-text text-center text-[clamp(4rem,14vw,12rem)] font-bold leading-none tracking-tight text-transparent">
+            CITYSERV
           </p>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <Phone className="size-3.5" /> Helpline 1800-CITY-311
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Mail className="size-3.5" /> help@cityserv.gov
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-3.5" /> City Hall, Ward 1
-            </span>
-          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/30">
+            © {new Date().getFullYear()} CITYServ — demonstration platform, mock data only
+          </p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/30">
+            Not an official government website
+          </p>
         </div>
       </div>
     </footer>

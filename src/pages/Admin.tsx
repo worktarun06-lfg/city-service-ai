@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { MetaLabel } from "@/components/fx/Reveal";
 import {
   Select,
   SelectContent,
@@ -147,25 +148,23 @@ export default function Admin() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-5 pb-20 pt-24 sm:px-8">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Badge variant="outline" className="gap-1.5 border-primary/25 bg-primary/5 text-primary">
-            <ShieldCheck className="size-3.5" />
-            Staff Console
-          </Badge>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <MetaLabel status="online">Staff Console · Restricted</MetaLabel>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             Admin Dashboard
           </h1>
-          <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
-            Operational view of citizen activity, AI performance, and grievance
+          <p className="mt-2 max-w-xl text-sm font-light text-white/50">
+            Operational view of customer activity, AI performance, and grievance
             load across departments. Figures blend platform-wide demo data with
             your local activity.
           </p>
         </div>
         <Button
           variant="outline"
+          className="rounded-[4px] border-white/15 bg-transparent font-mono text-[11px] uppercase tracking-[0.14em] text-white hover:bg-white/5 hover:text-white"
           onClick={() =>
             toast.info("Export queued", {
               description: "CSV export is mocked in this demo.",
@@ -177,24 +176,21 @@ export default function Admin() {
       </div>
 
       {/* Stats */}
-      <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-px border border-white/[0.08] bg-white/[0.06] lg:grid-cols-4">
         {[
           { icon: Users, label: "Total customers", value: stats.citizens.toLocaleString() },
           { icon: Inbox, label: "Service requests", value: stats.requests.toLocaleString() },
           { icon: Building2, label: "Open reports", value: stats.active.toLocaleString() },
           { icon: CheckCircle2, label: "Resolved reports", value: stats.resolved.toLocaleString() },
         ].map((s) => (
-          <div
-            key={s.label}
-            className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm"
-          >
-            <div className="flex items-center justify-between">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <s.icon className="size-5" />
-              </span>
-            </div>
-            <p className="mt-3 text-2xl font-extrabold tracking-tight">{s.value}</p>
-            <p className="text-sm text-muted-foreground">{s.label}</p>
+          <div key={s.label} className="bg-[#050508] p-5 sm:p-6">
+            <s.icon className="size-5 text-[#a5b4fc]/70" />
+            <p className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              {s.value}
+            </p>
+            <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-white/40">
+              {s.label}
+            </p>
           </div>
         ))}
       </div>
@@ -208,14 +204,16 @@ export default function Admin() {
         ].map((s) => (
           <div
             key={s.label}
-            className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary/[0.04] p-4"
+            className="flex items-center gap-3 border border-[#6366f1]/25 bg-[#6366f1]/[0.05] p-4"
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-chart-2 text-white">
+            <span className="grid size-9 shrink-0 place-items-center rounded-[4px] bg-[#6366f1] text-white">
               <Sparkles className="size-4.5" />
             </span>
             <div>
-              <p className="text-lg font-bold leading-none">{s.value}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
+              <p className="text-lg font-bold leading-none text-white">{s.value}</p>
+              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">
+                {s.label}
+              </p>
             </div>
           </div>
         ))}
@@ -224,9 +222,9 @@ export default function Admin() {
       {/* Charts */}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         {/* Monthly requests */}
-        <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-          <h2 className="text-base font-bold">Monthly service requests</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+        <section className="border border-white/[0.08] bg-[#0b0b12]/70 p-5">
+          <h2 className="text-base font-bold text-white">Monthly service requests</h2>
+          <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
             Last 6 months, all channels
           </p>
           <div className="mt-4 h-64">
@@ -246,9 +244,9 @@ export default function Admin() {
         </section>
 
         {/* Reports by category */}
-        <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-          <h2 className="text-base font-bold">Reports by category</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+        <section className="border border-white/[0.08] bg-[#0b0b12]/70 p-5">
+          <h2 className="text-base font-bold text-white">Reports by category</h2>
+          <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
             Current quarter, all wards
           </p>
           <div className="mt-4 h-64">
@@ -276,9 +274,9 @@ export default function Admin() {
         </section>
 
         {/* Service usage pie */}
-        <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-          <h2 className="text-base font-bold">Service usage share</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+        <section className="border border-white/[0.08] bg-[#0b0b12]/70 p-5">
+          <h2 className="text-base font-bold text-white">Service usage share</h2>
+          <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
             Top 6 services this month
           </p>
           <div className="mt-4 h-64">
@@ -315,9 +313,9 @@ export default function Admin() {
         </section>
 
         {/* Departments */}
-        <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-          <h2 className="text-base font-bold">Most requested departments</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+        <section className="border border-white/[0.08] bg-[#0b0b12]/70 p-5">
+          <h2 className="text-base font-bold text-white">Most requested departments</h2>
+          <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
             Requests routed this year
           </p>
           <div className="mt-4 flex flex-col gap-3">
@@ -326,12 +324,12 @@ export default function Admin() {
               return (
                 <div key={d.name}>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium">{d.name}</span>
-                    <span className="text-muted-foreground">
+                    <span className="font-medium text-white/85">{d.name}</span>
+                    <span className="font-mono text-white/45">
                       {d.value.toLocaleString()}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.06]">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -350,17 +348,17 @@ export default function Admin() {
       {/* Management tables */}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         {/* Bookings management */}
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
-          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
-            <h2 className="flex items-center gap-2 text-base font-bold">
-              <CalendarClock className="size-4.5 text-primary" />
+        <section className="overflow-hidden border border-white/[0.08] bg-[#0b0b12]/70">
+          <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
+            <h2 className="flex items-center gap-2 text-base font-bold text-white">
+              <CalendarClock className="size-4.5 text-[#a5b4fc]" />
               Bookings ({bookings.length})
             </h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-white/[0.06] text-left font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
                   <th className="px-5 py-2.5 font-medium">Ref</th>
                   <th className="px-5 py-2.5 font-medium">Service / slot</th>
                   <th className="px-5 py-2.5 font-medium">Status</th>
@@ -369,17 +367,17 @@ export default function Admin() {
               <tbody>
                 {bookings.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">
+                    <td colSpan={3} className="px-5 py-8 text-center text-sm font-light text-white/40">
                       No bookings yet.
                     </td>
                   </tr>
                 )}
                 {bookings.slice(0, 6).map((b) => (
-                  <tr key={b.id} className="border-b border-border/40 last:border-0">
+                  <tr key={b.id} className="border-b border-white/[0.04] last:border-0">
                     <td className="px-5 py-3 font-mono text-xs font-semibold">{b.id}</td>
                     <td className="px-5 py-3">
                       <p className="font-medium">{b.serviceName}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-white/40">
                         {b.date} · {b.time} · {b.location}
                       </p>
                     </td>
@@ -412,17 +410,17 @@ export default function Admin() {
         </section>
 
         {/* Reviews moderation */}
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
-          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
-            <h2 className="flex items-center gap-2 text-base font-bold">
-              <Star className="size-4.5 text-primary" />
+        <section className="overflow-hidden border border-white/[0.08] bg-[#0b0b12]/70">
+          <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
+            <h2 className="flex items-center gap-2 text-base font-bold text-white">
+              <Star className="size-4.5 text-[#a5b4fc]" />
               Reviews moderation ({reviews.length})
             </h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-white/[0.06] text-left font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
                   <th className="px-5 py-2.5 font-medium">Rating</th>
                   <th className="px-5 py-2.5 font-medium">Review</th>
                   <th className="px-5 py-2.5 font-medium">
@@ -433,22 +431,22 @@ export default function Admin() {
               <tbody>
                 {reviews.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">
+                    <td colSpan={3} className="px-5 py-8 text-center text-sm font-light text-white/40">
                       No reviews posted yet.
                     </td>
                   </tr>
                 )}
                 {reviews.slice(0, 6).map((r) => (
-                  <tr key={r.id} className="border-b border-border/40 last:border-0">
+                  <tr key={r.id} className="border-b border-white/[0.04] last:border-0">
                     <td className="px-5 py-3">
                       <span className="flex items-center gap-1">
                         <Star className="size-3.5 fill-amber-400 text-amber-400" />
                         {r.rating}
                       </span>
                     </td>
-                    <td className="max-w-[240px] px-5 py-3">
+                    <td className="max-w-[240px] px-5 py-3 text-white/80">
                       <p className="truncate">{r.text}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-white/40">
                         {r.author} · {SERVICES.find((s) => s.id === r.serviceId)?.name ?? "Service"}
                       </p>
                     </td>
@@ -474,20 +472,20 @@ export default function Admin() {
         </section>
 
         {/* Payments ledger */}
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
-            <h2 className="flex items-center gap-2 text-base font-bold">
-              <BadgeCheck className="size-4.5 text-primary" />
+        <section className="overflow-hidden border border-white/[0.08] bg-[#0b0b12]/70 lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
+            <h2 className="flex items-center gap-2 text-base font-bold text-white">
+              <BadgeCheck className="size-4.5 text-[#a5b4fc]" />
               Payments received ({payments.length})
             </h2>
-            <span className="text-sm font-bold">
+            <span className="text-sm font-bold text-white">
               ₹{payments.reduce((s, p) => s + p.amount, 0).toLocaleString("en-IN")} collected
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-white/[0.06] text-left font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
                   <th className="px-5 py-2.5 font-medium">Receipt</th>
                   <th className="px-5 py-2.5 font-medium">Service</th>
                   <th className="px-5 py-2.5 font-medium">Method</th>
@@ -497,16 +495,16 @@ export default function Admin() {
               <tbody>
                 {payments.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-5 py-8 text-center text-muted-foreground">
+                    <td colSpan={4} className="px-5 py-8 text-center text-sm font-light text-white/40">
                       No payments recorded on this device yet.
                     </td>
                   </tr>
                 )}
                 {payments.slice(0, 8).map((p) => (
-                  <tr key={p.id} className="border-b border-border/40 last:border-0">
+                  <tr key={p.id} className="border-b border-white/[0.04] last:border-0">
                     <td className="px-5 py-3 font-mono text-xs font-semibold">{p.id}</td>
                     <td className="px-5 py-3">{p.serviceName}</td>
-                    <td className="px-5 py-3 uppercase text-muted-foreground">{p.method}</td>
+                    <td className="px-5 py-3 uppercase text-white/45">{p.method}</td>
                     <td className="px-5 py-3 font-bold">₹{p.amount.toLocaleString("en-IN")}</td>
                   </tr>
                 ))}
@@ -519,14 +517,14 @@ export default function Admin() {
       {/* Tables */}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         {/* Recent requests */}
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
-          <div className="border-b border-border/60 px-5 py-4">
-            <h2 className="text-base font-bold">Recent service requests</h2>
+        <section className="overflow-hidden border border-white/[0.08] bg-[#0b0b12]/70">
+          <div className="border-b border-white/[0.06] px-5 py-4">
+            <h2 className="text-base font-bold text-white">Recent service requests</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-white/[0.06] text-left font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
                   <th className="px-5 py-2.5 font-medium">Query</th>
                   <th className="px-5 py-2.5 font-medium">Top match</th>
                   <th className="px-5 py-2.5 font-medium">When</th>
@@ -534,8 +532,8 @@ export default function Admin() {
               </thead>
               <tbody>
                 {searches.slice(0, 5).map((s) => (
-                  <tr key={`${s.at}`} className="border-b border-border/40 last:border-0">
-                    <td className="max-w-[220px] truncate px-5 py-3">{s.query}</td>
+                  <tr key={`${s.at}`} className="border-b border-white/[0.04] last:border-0">
+                    <td className="max-w-[220px] truncate px-5 py-3 text-white/80">{s.query}</td>
                     <td className="px-5 py-3 text-muted-foreground">
                       {s.topServiceId
                         ? SERVICES.find((x) => x.id === s.topServiceId)?.name ?? "—"
@@ -553,7 +551,7 @@ export default function Admin() {
                 ))}
                 {searches.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">
+                    <td colSpan={3} className="px-5 py-8 text-center text-sm font-light text-white/40">
                       No local searches yet — try the AI finder to populate this
                       table.
                     </td>
@@ -565,14 +563,14 @@ export default function Admin() {
         </section>
 
         {/* Recent reports */}
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
-          <div className="border-b border-border/60 px-5 py-4">
-            <h2 className="text-base font-bold">Recent reports</h2>
+        <section className="overflow-hidden border border-white/[0.08] bg-[#0b0b12]/70">
+          <div className="border-b border-white/[0.06] px-5 py-4">
+            <h2 className="text-base font-bold text-white">Recent reports</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-white/[0.06] text-left font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
                   <th className="px-5 py-2.5 font-medium">ID</th>
                   <th className="px-5 py-2.5 font-medium">Category</th>
                   <th className="px-5 py-2.5 font-medium">Status</th>
@@ -580,7 +578,7 @@ export default function Admin() {
               </thead>
               <tbody>
                 {grievances.slice(0, 5).map((g) => (
-                  <tr key={g.id} className="border-b border-border/40 last:border-0">
+                  <tr key={g.id} className="border-b border-white/[0.04] last:border-0">
                     <td className="px-5 py-3 font-mono text-xs font-semibold">{g.id}</td>
                     <td className="px-5 py-3">{g.category}</td>
                     <td className="px-5 py-3">
@@ -590,7 +588,7 @@ export default function Admin() {
                 ))}
                 {grievances.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">
+                    <td colSpan={3} className="px-5 py-8 text-center text-sm font-light text-white/40">
                       No reports filed from this browser yet.
                     </td>
                   </tr>

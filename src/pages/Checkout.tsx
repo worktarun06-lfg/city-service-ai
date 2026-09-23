@@ -74,15 +74,15 @@ export default function Checkout() {
 
   if (!service) {
     return (
-      <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-24 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-5 pb-24 pt-32 text-center sm:px-8">
+        <span className="grid size-14 place-items-center rounded-full bg-[#6366f1]/10 text-[#a5b4fc]">
           <Receipt className="size-7" />
         </span>
         <h1 className="mt-4 text-2xl font-bold">Nothing to check out</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-white/45">
           Choose a service first, then start its payment from the service page.
         </p>
-        <Button className="mt-6" onClick={() => (window.location.href = "/services")}>
+        <Button className="mt-6 bg-[#6366f1] hover:bg-[#6366f1]/90" onClick={() => (window.location.href = "/services")}>
           Browse services
         </Button>
       </div>
@@ -139,54 +139,58 @@ export default function Checkout() {
   // ---------------- Receipt view ----------------
   if (receipt) {
     return (
-      <div className="mx-auto w-full max-w-lg px-4 py-14 sm:px-6">
-        <div className="overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50 shadow-sm">
+      <div className="mx-auto w-full max-w-lg px-5 pb-24 pt-32 sm:px-8">
+        <div className="overflow-hidden border border-[#6366f1]/40 bg-[#6366f1]/[0.06]">
           <div className="flex flex-col items-center gap-3 p-8 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <span className="grid size-14 place-items-center rounded-full bg-[#6366f1]/15 text-[#a5b4fc]">
               <BadgeCheck className="size-7" />
             </span>
-            <h1 className="text-xl font-bold text-emerald-900">Payment successful</h1>
-            <p className="text-sm text-emerald-800/80">
+            <h1 className="text-xl font-bold text-white">Payment successful</h1>
+            <p className="text-sm text-white/50">
               Your receipt is below. A copy has been emailed to you.
             </p>
-            <div className="mt-2 w-full rounded-xl border border-emerald-300 bg-white p-5 text-left text-sm">
+            <div className="mt-2 w-full border border-white/12 bg-[#0b0b12]/80 p-5 text-left text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Receipt</span>
-                <span className="font-mono font-bold">{receipt.id}</span>
+                <span className="text-white/45">Receipt</span>
+                <span className="font-mono font-bold text-white">{receipt.id}</span>
               </div>
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-muted-foreground">Transaction ref</span>
-                <span className="font-mono">{receipt.reference}</span>
+                <span className="text-white/45">Transaction ref</span>
+                <span className="font-mono text-white/80">{receipt.reference}</span>
               </div>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">Service</span>
-                <span className="text-right font-semibold">{receipt.serviceName}</span>
+                <span className="text-white/45">Service</span>
+                <span className="text-right font-semibold text-white">{receipt.serviceName}</span>
               </div>
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-muted-foreground">Method</span>
-                <span className="font-semibold uppercase">{receipt.method}</span>
+                <span className="text-white/45">Method</span>
+                <span className="font-semibold uppercase text-white">{receipt.method}</span>
               </div>
-              <div className="mt-3 border-t border-emerald-200 pt-3">
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <div className="mt-3 border-t border-white/10 pt-3">
+                <div className="flex items-center justify-between text-xs text-white/40">
                   <span>Service fee</span>
                   <span>₹{fee.toLocaleString("en-IN")}</span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+                <div className="mt-1 flex items-center justify-between text-xs text-white/40">
                   <span>Convenience charge</span>
                   <span>₹{convenience.toLocaleString("en-IN")}</span>
                 </div>
-                <div className="mt-2 flex items-center justify-between text-base font-bold text-emerald-900">
+                <div className="mt-2 flex items-center justify-between text-base font-bold text-white">
                   <span>Total paid</span>
                   <span>₹{receipt.amount.toLocaleString("en-IN")}</span>
                 </div>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
-              <Button className="gap-2 bg-gradient-to-r from-primary to-chart-2" onClick={() => window.print()}>
+              <Button className="gap-2 bg-[#6366f1] hover:bg-[#6366f1]/90" onClick={() => window.print()}>
                 <Receipt className="size-4" />
                 Print receipt
               </Button>
-              <Button variant="outline" onClick={() => (window.location.href = "/dashboard")}>
+              <Button
+                variant="outline"
+                className="border-white/15 bg-transparent text-white hover:bg-white/5 hover:text-white"
+                onClick={() => (window.location.href = "/dashboard")}
+              >
                 Go to dashboard
               </Button>
             </div>
@@ -198,50 +202,49 @@ export default function Checkout() {
 
   // ---------------- Checkout view ----------------
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-24 sm:px-8">
       <Link
         to={`/services/${service.id}`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-white/45 transition-colors hover:text-white"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-3.5" />
         Back to {service.name}
       </Link>
 
-      <h1 className="mt-4 text-3xl font-extrabold tracking-tight">Checkout</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <h1 className="mt-4 text-4xl font-bold tracking-tight">Checkout</h1>
+      <p className="mt-2 text-sm font-light text-white/50">
         Secure government fee payment. This demo simulates the payment gateway —
         no real money moves.
       </p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-5">
         {/* Summary */}
-        <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm md:col-span-2">
+        <section className="border border-white/[0.08] bg-[#0b0b12]/70 p-6 md:col-span-2">
           <h2 className="flex items-center gap-2 text-base font-bold">
-            <CircleDollarSign className="size-4.5 text-primary" />
+            <CircleDollarSign className="size-4.5 text-[#a5b4fc]" />
             Order summary
           </h2>
-          <div className="mt-4 flex items-start gap-3 rounded-xl border border-border/60 bg-muted/30 p-3.5">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="mt-4 flex items-start gap-3 border border-white/[0.07] bg-white/[0.02] p-3.5">
+            <span className="grid size-10 shrink-0 place-items-center bg-[#6366f1]/15 text-[#a5b4fc]">
               <service.icon className="size-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-semibold leading-snug">{service.name}</p>
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                <Building2 className="size-3" />
+              <p className="text-sm font-semibold leading-snug text-white">{service.name}</p>
+              <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">
                 {service.department}
               </p>
             </div>
           </div>
           <dl className="mt-4 flex flex-col gap-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Service fee</dt>
-              <dd>₹{fee.toLocaleString("en-IN")}</dd>
+              <dt className="text-white/45">Service fee</dt>
+              <dd className="text-white/85">₹{fee.toLocaleString("en-IN")}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Convenience charge (2%)</dt>
-              <dd>₹{convenience.toLocaleString("en-IN")}</dd>
+              <dt className="text-white/45">Convenience charge (2%)</dt>
+              <dd className="text-white/85">₹{convenience.toLocaleString("en-IN")}</dd>
             </div>
-            <div className="mt-1 flex justify-between border-t border-border/60 pt-2 text-base font-bold">
+            <div className="mt-1 flex justify-between border-t border-white/10 pt-2 text-base font-bold text-white">
               <dt>Total</dt>
               <dd>₹{total.toLocaleString("en-IN")}</dd>
             </div>
@@ -255,10 +258,10 @@ export default function Checkout() {
         {/* Payment form */}
         <form
           onSubmit={handlePay}
-          className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm md:col-span-3"
+          className="border border-white/[0.08] bg-[#0b0b12]/70 p-6 md:col-span-3"
         >
           <h2 className="flex items-center gap-2 text-base font-bold">
-            <CreditCard className="size-4.5 text-primary" />
+            <CreditCard className="size-4.5 text-[#a5b4fc]" />
             Payment method
           </h2>
 
@@ -276,10 +279,10 @@ export default function Checkout() {
                 type="button"
                 onClick={() => setMethod(m.key)}
                 className={cn(
-                  "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-sm font-medium transition-all",
+                  "flex flex-col items-center gap-1.5 border p-3 text-sm font-medium transition-all",
                   method === m.key
-                    ? "border-primary bg-primary/[0.06] text-primary shadow-sm"
-                    : "border-border bg-card hover:border-primary/40",
+                    ? "border-[#6366f1] bg-[#6366f1]/10 text-[#a5b4fc]"
+                    : "border-white/10 bg-white/[0.02] text-white/55 hover:border-[#6366f1]/40",
                 )}
               >
                 <m.icon className="size-4.5" />
@@ -296,7 +299,7 @@ export default function Checkout() {
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
                 placeholder="name@bank"
-                className="mt-1.5"
+                className="mt-1.5 border-white/10 bg-white/[0.03] text-white placeholder:text-white/25"
               />
             </div>
           )}
@@ -318,7 +321,7 @@ export default function Checkout() {
                   }
                   placeholder="4111 1111 1111 1111"
                   inputMode="numeric"
-                  className="mt-1.5 font-mono"
+                  className="mt-1.5 border-white/10 bg-white/[0.03] font-mono text-white placeholder:text-white/25"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -334,7 +337,7 @@ export default function Checkout() {
                       );
                     }}
                     placeholder="MM/YY"
-                    className="mt-1.5 font-mono"
+                    className="mt-1.5 border-white/10 bg-white/[0.03] font-mono text-white placeholder:text-white/25"
                   />
                 </div>
                 <div>
@@ -345,7 +348,7 @@ export default function Checkout() {
                     value={cvv}
                     onChange={(e) => setCvv(e.target.value.replace(/\D/g, "").slice(0, 4))}
                     placeholder="•••"
-                    className="mt-1.5 font-mono"
+                    className="mt-1.5 border-white/10 bg-white/[0.03] font-mono text-white placeholder:text-white/25"
                   />
                 </div>
               </div>
@@ -356,7 +359,7 @@ export default function Checkout() {
             <div className="mt-5">
               <Label>Bank</Label>
               <Select value={bank} onValueChange={setBank}>
-                <SelectTrigger className="mt-1.5 w-full">
+                <SelectTrigger className="mt-1.5 w-full border-white/10 bg-white/[0.03] text-white">
                   <SelectValue placeholder="Choose your bank" />
                 </SelectTrigger>
                 <SelectContent>
@@ -376,7 +379,7 @@ export default function Checkout() {
             type="submit"
             size="lg"
             disabled={paying}
-            className="mt-6 w-full gap-2 bg-gradient-to-r from-primary to-chart-2 shadow-sm"
+            className="mt-6 h-12 w-full gap-2 rounded-[4px] bg-[#6366f1] font-mono text-xs uppercase tracking-[0.16em] shadow-[0_0_28px_rgba(99,102,241,0.35)] hover:bg-[#6366f1]/90"
           >
             {paying ? (
               <>
@@ -390,7 +393,7 @@ export default function Checkout() {
               </>
             )}
           </Button>
-          <p className="mt-3 text-center text-xs text-muted-foreground">
+          <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-white/30">
             Demo checkout — no real transaction is processed.
           </p>
         </form>
